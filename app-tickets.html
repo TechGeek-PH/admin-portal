@@ -203,8 +203,8 @@ function isNapEquipmentTicket(t){
   const noSubscriber=!String(t?.client_account_no||'').trim()&&!String(t?.client_name||'').trim();
   return noSubscriber&&/(?:^|[\s|])NAP\s+[A-Z0-9][A-Z0-9_-]*/i.test(String(t?.address||''));
 }
-function isInternetTicket(t){if(isInternalTask(t)||isNapEquipmentTicket(t))return false;const c=norm(t&&t.category);return c.includes('internet')||c.includes('isp')||/internet|fiber|onu|pppoe|wi-fi|wifi|router|los|nap/.test(ticketText(t||{}))}
-function isInstallation(t){if(isInternalTask(t))return false;const text=ticketText(t);return /internet installation|new installation/.test(text)||(isInternetTicket(t)&&norm(t.service_type)==='installation'&&!/repair|relocat|transfer|move|slow internet|no internet/.test(text))}
+function isInternetTicket(t){if(isInternalTask(t)||isNapEquipmentTicket(t))return false;if(norm(t?.ticket_type)==='new client installation')return true;const c=norm(t&&t.category);return c.includes('internet')||c.includes('isp')||/internet|fiber|onu|pppoe|wi-fi|wifi|router|los|nap/.test(ticketText(t||{}))}
+function isInstallation(t){if(isInternalTask(t)||isNapEquipmentTicket(t))return false;if(norm(t?.ticket_type)==='new client installation')return true;const text=ticketText(t);return /internet installation|new installation/.test(text)||(isInternetTicket(t)&&norm(t.service_type)==='installation'&&!/repair|relocat|transfer|move|slow internet|no internet/.test(text))}
 function isRelocation(t){return isInternetTicket(t)&&/relocat|transfer|move/.test(ticketText(t))}
 function isRepair(t){const text=ticketText(t);return isInternetTicket(t)&&(/repair|troubleshoot|fault|no internet|offline|intermittent|slow internet|fiber|los|router|onu|wifi|wi-fi|network issue/.test(text))&&!isInstallation(t)&&!isRelocation(t)}
 function allowsClientUpdate(t){return !!(t&&isInternetTicket(t)&&(isInstallation(t)||isRepair(t)||isRelocation(t)))}
