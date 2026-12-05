@@ -108,7 +108,7 @@ function renderMethodTiles(){
  for(const m of paymentMethods){
   const btn=document.createElement('button');btn.id=m.id+'Select';btn.type='button';btn.className='method-card payment-tile registry-tile';btn.dataset.method=m.id;btn.setAttribute('aria-controls','gcashAvailable');btn.style.setProperty('--method-accent',m.accent);
   const brand=document.createElement('span');brand.className='method-brand';brand.setAttribute('aria-hidden','true');
-  const src=logoAssets.get(m.id);if(src){const img=document.createElement('img');img.className='method-brand-img';img.src=src;img.alt='';img.decoding='async';brand.append(img)}else{brand.classList.add('registry-letter');brand.textContent=m.label.slice(0,3).toUpperCase();}
+  const uploaded=m.logo_png_base64;const src=typeof uploaded==='string'&&uploaded.length<=131072&&/^[A-Za-z0-9+/]+={0,2}$/.test(uploaded)?'data:image/png;base64,'+uploaded:logoAssets.get(m.id);if(src){const img=document.createElement('img');img.className='method-brand-img';img.src=src;img.alt='';img.decoding='async';brand.append(img)}else{brand.classList.add('registry-letter');brand.textContent=m.label.slice(0,3).toUpperCase();}
   const info=document.createElement('span'),title=document.createElement('strong'),small=document.createElement('small'),badge=document.createElement('span');info.className='method-info';title.textContent=m.label;info.append(title,small);badge.id=m.id+'Badge';badge.className='method-status maintenance';btn.append(brand,info,badge);tileGrid.append(btn);
  }
  syncMethodUI();
