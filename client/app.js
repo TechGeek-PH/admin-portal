@@ -23,8 +23,37 @@ function renderBills(){const rows=data.recent_bills||[];$('billRows').innerHTML=
 function renderPayments(){const rows=data.payments||[];$('paymentRows').innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${esc(peso(x.amount))}</b><small>${esc(x.payment_channel||'Payment')} • ${esc(datetime(x.payment_date))}</small></div><div class="status">${esc(x.payment_status||x.confirmation_status||'')}</div></div>`).join(''):empty('No payment history yet.')}
 function ticketStatus(v){const s=String(v||'Pending').toUpperCase();if(['DONE','RESOLVED'].includes(s))return'Resolved';if(['CLOSED','CLOSE'].includes(s))return'Closed';if(['ASSIGNED','ON GOING','ONGOING','IN PROGRESS','FOR CHECKING'].includes(s))return'In Progress';return'Open'}
 function renderTickets(){const rows=data.tickets||[];$('ticketRows').innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${esc(x.ticket_no)}</b><small>${esc(x.concern||x.ticket_type||x.issue_purpose||'Support concern')}</small></div><div class="status">${esc(ticketStatus(x.status))}<small>${esc(x.assigned_tech||'')}</small></div></div>`).join(''):empty('No tickets yet.')}
-function buildNotifications(){const out=[],b=data.current_bill||{},c=data.client||{},net=data.network||{},ppp=data.pppoe||{},ps=profileLabel(ppp,net,c);if(Number(b.balance||0)>0){if(b.due_date){const due=new Date(b.due_date+'T23:59:59'),now=new Date(data.server_time||Date.now()),days=Math.ceil((due-now)/86400000);if(days<0)out.push({t:'Payment overdue',d:`Your ${peso(b.balance)} balance is overdue. Please settle your account to avoid service interruption.`});else if(days<=5)out.push({t:'Payment reminder',d:`Your ${peso(b.balance)} bill is due ${date(b.due_date)}.`})}else out.push({t:'Outstanding balance',d:`Your current balance is ${peso(b.balance)}.`})}if(!ps.active)out.push({t:'Account status',d:'Your account is currently '+ps.label.toLowerCase()+'.'});if(net.is_reachable===false)out.push({t:'Connection alert',d:'Your connection currently appears unavailable. Please message TechGeekPH Support through Chat Center.'});return out}
-function renderNotifications(){const rows=buildNotifications();$('notifRows').innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></div>`).join(''):empty('No important alerts right now.')}
+function billingAlert(b, serverTime) {
+  if (!b || !(Number(b.balance)>0.005)) return null;
+  const now=new Date(serverTime||Date.now());
+  if (!Number.isFinite(now.getTime())) return null;
+  const day=value=>{
+    const d=new Date(value);
+    if (!Number.isFinite(d.getTime())) return null;
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
+    return Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day))/86400000;
+  };
+  const today=day(now);
+  const due=/^\d{4}-\d{2}-\d{2}$/.test(b.due_date||'')?Date.parse(b.due_date+'T00:00:00Z')/86400000:null;
+  const dueDays=due===null?null:due-today;
+  const cutoff=b.disconnect_at?new Date(b.disconnect_at):null;
+  const cutoffDay=cutoff?day(cutoff):null;
+  const cutoffDays=cutoffDay===null?null:cutoffDay-today;
+  const cutoffLabel=cutoffDay===null?'':new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(cutoff)+' PHT';
+  const amount=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(b.balance));
+  const dueLabel=due===null?'':new Intl.DateTimeFormat('en-PH',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'}).format(new Date(due*86400000));
+  const suffix=cutoffLabel?' Scheduled cutoff: '+cutoffLabel+'.':'';
+  if(cutoffDays!==null&&now>=cutoff)return {t:'Cutoff reached',d:'Your '+amount+' balance remains unpaid. The scheduled cutoff has passed. Please settle your bill or contact support.',level:'danger'};
+  if(cutoffDays!==null&&cutoffDays>=0&&cutoffDays<=5)return {t:cutoffDays===0?'Cutoff today':cutoffDays===1?'Final payment notice':'Cutoff warning — '+cutoffDays+' days remaining',d:'Please settle your '+amount+' outstanding balance to avoid service interruption.'+suffix,level:cutoffDays<=1?'danger':'warning'};
+  if(dueDays===0)return {t:'Payment due today',d:'Your '+amount+' bill is due today.'+suffix,level:'warning'};
+  if(dueDays!==null&&dueDays<0)return {t:'Payment overdue',d:'Your '+amount+' balance is overdue. Please settle your account to avoid service interruption.'+suffix,level:'warning'};
+  if(dueDays!==null&&dueDays<=5)return {t:'Payment reminder — '+dueDays+' day'+(dueDays===1?'':'s')+' before due date',d:'Your '+amount+' bill is due '+dueLabel+'.'+suffix,level:'info'};
+  if(dueDays===null)return {t:'Outstanding balance',d:'Your current balance is '+amount+'.',level:'info'};
+  return null;
+}
+function renderBillingAlert(alert){const parent=document.querySelector('#homePane .bill');if(!parent)return;let el=$('billingCutoffNotice');if(!el){el=document.createElement('div');el.id='billingCutoffNotice';el.setAttribute('role','status');el.style.cssText='padding:14px 16px;border:1px solid;border-radius:12px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere';parent.before(el)}if(!alert){el.hidden=true;el.style.display='none';el.textContent='';return}const colors=alert.level==='danger'?['#fff1f2','#9f1239','#fda4af']:alert.level==='warning'?['#fff7ed','#9a3412','#fdba74']:['#eff6ff','#1e40af','#93c5fd'];el.style.background=colors[0];el.style.color=colors[1];el.style.borderColor=colors[2];el.innerHTML='<strong>'+esc(alert.t)+'</strong><div>'+esc(alert.d)+'</div>';el.hidden=false;el.style.display='block'}
+function buildNotifications(){const out=[],b=data.current_bill||{},c=data.client||{},net=data.network||{},ppp=data.pppoe||{},ps=profileLabel(ppp,net,c);const alert=billingAlert(b,data.server_time);if(alert)out.push(alert);if(!ps.active)out.push({t:'Account status',d:'Your account is currently '+ps.label.toLowerCase()+'.'});if(net.is_reachable===false)out.push({t:'Connection alert',d:'Your connection currently appears unavailable. Please message TechGeekPH Support through Chat Center.'});return out}
+function renderNotifications(){renderBillingAlert(billingAlert(data.current_bill||{},data.server_time));const rows=buildNotifications();$('notifRows').innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></div>`).join(''):empty('No important alerts right now.')}
 function renderAccount(){const c=data.client||{},net=data.network||{},ppp=data.pppoe||{},ps=profileLabel(ppp,net,c);$('accountRows').innerHTML=[['Account Number',c.account_no],['Client Name',c.client_name],['Account Status',ps.label],['Registered Mobile',c.phone_masked],['Service Address',c.service_address],['Area / RD-BLK',c.rd_blk],['Plan',c.plan],['Speed',c.speed],['Monthly Bill',peso(c.monthly_bill)]].map(([a,v])=>`<div class="row"><div><b>${esc(a)}</b></div><div class="status">${esc(v||'—')}</div></div>`).join('')}
 const PROFILE_MAP={first_name:'profileFirstName',middle_name:'profileMiddleName',surname:'profileSurname',phone:'profilePhone',email:'profileEmail',house_number:'profileHouse',street_name:'profileStreet',barangay:'profileBarangay',city_municipality:'profileCity',postal_code:'profilePostal',country:'profileCountry',landmark:'profileLandmark',permanent_address:'profilePermanentAddress'};
 function normProfileValue(v){return String(v??'').trim()}
