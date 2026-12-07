@@ -63,7 +63,8 @@
         { label: "Legacy Admin/Collector", href: "legacy-collector.html" },
         { label: "User Accounts", href: "admin_accounts.html" },
         { label: "Telegram Settings", href: "telegram-settings.html" },
-        { label: "Payment Method Management", href: "payment-method-settings.html" }
+        { label: "Payment Method Management", href: "payment-method-settings.html" },
+        { label: "SMS Management", href: "sms-management.html" }
       ]
     },
     {
