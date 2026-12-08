@@ -271,7 +271,8 @@
           ${netRow('2.4GHz', w.ssid_24, w.password_24)}
           ${netRow('5GHz', w.ssid_5, w.password_5)}
         </div>
-        ${!w.password_24 && !w.password_5 ? '<p class="wf-foot">Your modem keeps its Wi-Fi password hidden. Forgot it? Set a new one below.</p>' : ''}
+        ${!w.ssid_24 && !w.ssid_5 ? '<p class="wf-foot">Your Wi-Fi details will show here after TechGeekPH checks your modem.</p>'
+          : !w.password_24 && !w.password_5 ? '<p class="wf-foot">Your modem keeps its Wi-Fi password hidden. Forgot it? Set a new one below.</p>' : ''}
         ${w.last_change_at ? `<p class="wf-foot">Last change from the portal: ${esc(when(w.last_change_at))}${w.last_change_status === 'FAILED' ? ' (not completed)' : ''}.</p>` : ''}
       </section>
       <section class="section wf-card">${formHtml(w)}</section>
