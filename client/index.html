@@ -179,6 +179,19 @@ body.drawer-open{overflow:hidden}
 .linked-account-list{display:grid;gap:8px;margin-top:12px}.linked-account{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line2);border-radius:12px;padding:11px 12px;background:#f9fbfc}.linked-account-main{min-width:0}.linked-account-main b{display:block;font-size:.75rem;color:var(--ink)}.linked-account-main span{display:block;margin-top:3px;font-size:.59rem;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.linked-account-side{text-align:right;flex:0 0 auto}.linked-account-side strong{display:block;font-size:.66rem;color:var(--b)}.linked-account-side small{display:block;margin-top:3px;font-size:.53rem;color:var(--m)}.mini-btn{border:1px solid #d8e2e9;background:#fff;color:var(--bad);border-radius:9px;min-height:30px;padding:0 9px;font-size:.56rem;font-weight:850;cursor:pointer;margin-top:6px}.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.link-help{margin-top:9px;color:var(--m);font-size:.6rem;line-height:1.5}
 @media(max-width:640px){.link-grid{grid-template-columns:1fr}.account-strip{margin-left:0;margin-right:0}}
 
+
+/* My Devices (devices.js) */
+.devices-section .dev-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.dev-count{flex:none;text-align:right;line-height:1.1}
+.dev-count b{display:block;font-size:1.25rem;color:var(--b2);letter-spacing:-.02em}
+.dev-count span{font-size:.58rem;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.dev-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dev-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line2);font-size:.6rem;font-weight:850;color:var(--ink)}
+.dev-chip i,.dev-band i{width:7px;height:7px;border-radius:50%;background:#9aabbb;display:inline-block}
+.dev-row b{word-break:break-word}
+.dev-band{display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:850;color:var(--m);white-space:nowrap}
+.b24 i{background:#e3a03c}.b5 i{background:#3f7fe0}.blan i{background:#2f9e67}.bwifi i{background:#1596c8}
+.dev-foot,.dev-empty{margin-top:10px;padding:9px 10px;border-radius:10px;background:#f4f8fc;color:var(--m);font-size:.62rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -326,6 +339,7 @@ body.drawer-open{overflow:hidden}
 <script src="../assets/supabase-config.js?v=20260904-drawer1"></script>
 <script src="app.js?v=20261207-billing-cutoff1"></script>
 <script src="chat-center.js?v=20260904-drawer1"></script>
+<script src="devices.js?v=20261209-devices1"></script>
 <script id="tgMultiAccountFallback">
 (()=>{'use strict';
 if(window.TechGeekMultiAccountNative)return;
