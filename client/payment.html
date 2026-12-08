@@ -46,7 +46,7 @@
 <label for="gcashAmount">Actual amount sent (PHP)</label><input id="gcashAmount" type="number" min=".01" step=".01" inputmode="decimal" required>
 <label for="gcashDate">Payment date</label><input id="gcashDate" type="date" required>
 <label for="gcashRef">Transaction reference number</label><input id="gcashRef" type="text" pattern="[0-9]{8,24}" inputmode="numeric" minlength="8" maxlength="24" required autocomplete="off">
-<label for="gcashProof">Payment screenshot</label><input id="gcashProof" type="file" accept="image/jpeg,image/png,image/webp" required>
+<label for="gcashProof">Payment screenshot</label><input id="gcashProof" type="file" accept="image/*" required>
 <p class="muted">JPG, PNG or WebP, maximum 5 MB. Do not include your MPIN, OTP or unrelated sensitive information.</p>
 <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400"><input id="gcashConfirm" type="checkbox" required style="width:auto"> I confirm the selected receiving account and details match my completed transaction, and agree to authorized staff reviewing this payment proof.</label>
 <button id="gcashSubmit" type="submit" class="btn primary">Submit Payment for Verification</button></form></div></div>
@@ -56,6 +56,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/supabase-config.js"></script>
+<script src="/client/image-prep.js?v=20261209-img1"></script>
 <script>
 (()=>{'use strict';
 const TOKEN_KEY='tg_client_portal_token',db=window.TechGeekSupabase,$=id=>document.getElementById(id);let portal=null,pollTimer=null;
@@ -180,7 +181,10 @@ tileGrid.addEventListener('click',e=>{
 $('gcashForm').addEventListener('submit',async e=>{
  e.preventDefault();if(directBusy||!directEnabled)return;
  const receiver=selectedReceiver();if(!receiver){directMsg('Select your receiving account before submitting.','err');return;}
- const file=$('gcashProof').files?.[0];if(!file||file.size>5*1024*1024){directMsg('Please upload a valid screenshot up to 5 MB.','err');return;}
+ let file=$('gcashProof').files?.[0];if(!file){directMsg('Please choose your payment screenshot.','err');return;}
+ // Large phone photos / odd file types are shrunk and re-encoded first (server limit 5 MB, JPG/PNG/WEBP).
+ if(window.tgPrepareImage){try{file=await window.tgPrepareImage(file,{keepUnder:4*1024*1024})}catch(e){directMsg(e.message||'Unable to read this screenshot.','err');return;}}
+ if(file.size>5*1024*1024){directMsg('Please upload a valid screenshot up to 5 MB.','err');return;}
  directBusy=true;syncMethodUI();$('gcashReceiverChoices').disabled=true;$('gcashSubmit').disabled=true;$('gcashSubmit').textContent='Submitting proof…';
  try{const fd=new FormData();fd.set('action','submit');fd.set('receiving_account_id',receiver.id);fd.set('token',localStorage.getItem(TOKEN_KEY)||'');fd.set('billing_id',portal.current_bill.billing_id);fd.set('amount',$('gcashAmount').value);fd.set('payment_date',$('gcashDate').value);fd.set('reference',$('gcashRef').value.trim());fd.set('proof',file);
  const result=await directCall(fd);directMsg(result.message||'Proof submitted. Do not pay again.');$('gcashProof').value='';$('gcashRef').value='';$('gcashConfirm').checked=false;await refreshDirect();
