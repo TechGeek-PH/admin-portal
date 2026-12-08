@@ -33,6 +33,28 @@ function line(pdf,x1,y1,x2,y2,w=.25){pdf.setDrawColor(30);pdf.setLineWidth(w);pd
 function rect(pdf,x,y,w,h,lw=.35){pdf.setDrawColor(30);pdf.setLineWidth(lw);pdf.rect(x,y,w,h)}
 function peso(pdf,v,x,y,opt={}){const s=moneyText(v);pdf.setFont('courier',opt.bold?'bold':'normal');pdf.setFontSize(opt.size||9);pdf.setTextColor(20);const align=opt.align||'left';if(align==='right'){const full='P '+s;pdf.text(full,x,y,{align:'right'});const width=pdf.getTextWidth(full);const px=x-width+0.3;line(pdf,px,y-2.15,px+2.7,y-2.15,.16);line(pdf,px,y-1.2,px+2.7,y-1.2,.16)}else{pdf.text('P',x,y);line(pdf,x+.15,y-2.15,x+2.85,y-2.15,.16);line(pdf,x+.15,y-1.2,x+2.85,y-1.2,.16);pdf.text(s,x+5,y)}}
 function fit(pdf,t,max,size=8){pdf.setFont('courier','normal');pdf.setFontSize(size);const s=String(t||'--');if(pdf.getTextWidth(s)<=max)return s;let out=s;while(out.length>3&&pdf.getTextWidth(out+'…')>max)out=out.slice(0,-1);return out+'…'}
+function nativeSavePdf(blob,filename){
+ const bridge=window.TechGeekPdf;
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  let timer;
+  const cleanup=()=>{clearTimeout(timer);bridge.onmessage=null};
+  bridge.onmessage=event=>{
+   try{const reply=JSON.parse(event.data);cleanup();if(reply.status==='saved')resolve(reply.message);else reject(new Error(reply.message||'PDF was not saved.'))}
+   catch(_){cleanup();reject(new Error('Invalid response from Android PDF saver.'))}
+  };
+  reader.onerror=()=>{cleanup();reject(new Error('Unable to read the generated PDF.'))};
+  reader.onload=()=>{
+   try{
+    const base64=String(reader.result).split(',')[1];
+    if(!base64)throw new Error('Generated PDF is empty.');
+    timer=setTimeout(()=>{cleanup();reject(new Error('Could not confirm the save. Check Downloads before retrying.'))},300000);
+    bridge.postMessage(JSON.stringify({filename,base64}));
+   }catch(error){cleanup();reject(error)}
+  };
+  reader.readAsDataURL(blob);
+ });
+}
 async function makePdf(){if(!ctx)throw new Error('Billing record is not ready.');const {c,b,p}=ctx,{jsPDF}=window.jspdf||{};if(!jsPDF)throw new Error('PDF library is unavailable.');const btn=$('downloadBtn');btn.disabled=true;btn.textContent='Preparing PDF…';try{
  const pdf=new jsPDF({unit:'mm',format:'a4'}),logo=await logoData(),W=210;
  if(logo)try{pdf.addImage(logo,'PNG',11,12,45,18)}catch(_){}
@@ -87,10 +109,22 @@ async function makePdf(){if(!ctx)throw new Error('Billing record is not ready.')
  const safe=String(b.billing_id||c.account_no||'SOA').replace(/[^A-Za-z0-9_-]+/g,'-');
   const pdfBlob=pdf.output('blob');
   if(!pdfBlob||!pdfBlob.size)throw new Error('Generated PDF file is empty.');
+  const filename='TechGeekPH-SOA-'+safe.slice(0,120)+'.pdf';
+  const isAndroidApp=/TechGeekPHClient\//i.test(navigator.userAgent);
+  if(window.TechGeekPdf&&typeof window.TechGeekPdf.postMessage==='function'){
+   if(pdfBlob.size>5*1024*1024)throw new Error('SOA PDF exceeds the 5 MB app download limit.');
+   btn.textContent='Saving PDF…';
+   const message=await nativeSavePdf(pdfBlob,filename);
+   setMsg(message,'ok');
+   return;
+  }
+  if(isAndroidApp){
+   throw new Error('This app version cannot save PDF files. Update TechGeekPH Client and Android System WebView, or use the Client Portal in Chrome.');
+  }
   if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl);
   lastPdfUrl=URL.createObjectURL(pdfBlob);
   const manual=$('openPdfBtn');manual.href=lastPdfUrl;manual.hidden=false;
-  const link=document.createElement('a');link.href=lastPdfUrl;link.download='TechGeekPH-SOA-'+safe+'.pdf';
+  const link=document.createElement('a');link.href=lastPdfUrl;link.download=filename;
   document.body.appendChild(link);link.click();link.remove();
   setMsg('SOA PDF prepared. Check Downloads, or tap Open PDF / Save Manually below.','ok')
  }finally{btn.disabled=false;btn.textContent='Download SOA PDF'}}
