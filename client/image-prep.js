@@ -84,4 +84,52 @@
     if (img.close) img.close();
     throw new Error('This photo is too large to upload. Please take a screenshot of it and try again.');
   };
+
+  /* Chat photo (#tgChatFile): get the photo ready before the chat code sees it, so either chat-center.js build
+     (the live worker one or the GitHub one) receives a JPG/PNG/WEBP under 5 MB. */
+  function chatError(text) {
+    const box = document.getElementById('tgChatError');
+    if (!box) return;
+    box.textContent = text;
+    box.classList.toggle('show', Boolean(text));
+  }
+  document.addEventListener('change', async (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || input.id !== 'tgChatFile') return;
+    if (input.__tgPrepared) { input.__tgPrepared = false; return; }
+    const file = input.files && input.files[0];
+    if (!file) return;
+    e.stopImmediatePropagation();
+    const send = document.getElementById('tgChatSend');
+    const label = send ? send.textContent : '';
+    if (send) { send.disabled = true; send.textContent = 'Preparing photo…'; }
+    let ready = file;
+    try {
+      ready = await window.tgPrepareImage(file);
+      chatError('');
+    } catch (err) {
+      input.value = '';
+      if (send) { send.disabled = false; send.textContent = label; }
+      chatError(err && err.message ? err.message : 'Unable to use this photo.');
+      return;
+    }
+    if (send) { send.disabled = false; send.textContent = label; }
+    if (ready !== file) {
+      try { const dt = new DataTransfer(); dt.items.add(ready); input.files = dt.files; } catch (_) { /* very old WebView: keep the original */ }
+    }
+    input.__tgPrepared = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
+  // Let the picker offer every photo (camera, gallery, files without a type).
+  const widen = () => {
+    const i = document.getElementById('tgChatFile');
+    if (!i) return false;
+    if (i.accept !== 'image/*') i.accept = 'image/*';
+    return true;
+  };
+  if (!widen()) {
+    const mo = new MutationObserver(() => { if (widen()) mo.disconnect(); });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 60000);
+  }
 })();
