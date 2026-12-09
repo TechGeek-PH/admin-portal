@@ -181,42 +181,6 @@
     a.remove();
   }
 
-  function openPane() {
-    const b = document.querySelector('.nav button[data-pane="wifiPane"]');
-    if (b) b.click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  /* ------------------------------------------------------------------ home summary */
-  function renderSummary() {
-    const home = $('homePane');
-    if (!home) return;
-    let card = $('tgWifiSummary');
-    if (!card) {
-      card = document.createElement('section');
-      card.id = 'tgWifiSummary';
-      card.className = 'section wifi-summary';
-      const after = home.querySelector('.cards');
-      if (after && after.nextSibling) home.insertBefore(card, after.nextSibling); else home.appendChild(card);
-    }
-    const w = st.wifi;
-    if (!w) { card.hidden = true; return; }
-    card.hidden = false;
-    const ds = deviceStats();
-    const names = [w.ssid_24, w.ssid_5 && w.ssid_5 !== w.ssid_24 ? w.ssid_5 : null].filter(Boolean);
-    card.innerHTML = `
-      <div class="ws-main">
-        <span class="ws-icon">${ICON.wifi}</span>
-        <div class="ws-text">
-          <small>My Wi-Fi</small>
-          <b>${names.length ? esc(names.join(' · ')) : 'Wi-Fi name not on record yet'}</b>
-          <span>${st.devices?.updated_at ? `${ds.list.length} device${ds.list.length === 1 ? '' : 's'} connected · checked ${esc(ago(st.devices.updated_at))}` : 'Connected devices appear after the next modem check'}</span>
-        </div>
-      </div>
-      <button type="button" class="btn secondary ws-btn">Manage Wi-Fi ${ICON.arrow}</button>`;
-    card.querySelector('.ws-btn').addEventListener('click', openPane);
-  }
-
   /* ------------------------------------------------------------------ Wi-Fi pane */
   function pane() {
     let p = $('wifiPane');
@@ -557,7 +521,6 @@
   }
 
   function render() {
-    renderSummary();
     renderPane();
   }
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#073f6b">
 <link rel="manifest" href="manifest.webmanifest?v=20260903-6">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -188,7 +188,7 @@ body.drawer-open{overflow:hidden}
 @media(max-width:640px){.link-grid{grid-template-columns:1fr}.account-strip{margin-left:0;margin-right:0}}
 
 </style>
-<link rel="stylesheet" href="https://techgeek-ph.github.io/admin-portal/client/portal-ui.css?v=20261209-ui4">
+<link rel="stylesheet" href="https://techgeek-ph.github.io/admin-portal/client/portal-ui.css?v=20261209-client314">
 <link rel="stylesheet" href="https://techgeek-ph.github.io/admin-portal/client/speedtest.css?v=20261209-speed1">
 </head>
 <body>
@@ -223,6 +223,7 @@ body.drawer-open{overflow:hidden}
     <nav class="nav" aria-label="Client portal navigation">
       <button data-pane="homePane" class="active">Home</button>
       <button data-pane="wifiPane">Wi-Fi</button>
+      <button data-pane="connectionPane">Connection Status</button>
       <button data-pane="speedPane">Speed Test</button>
       <button data-pane="billingPane">Billing</button>
       <button data-pane="supportPane">My Ticket</button>
@@ -268,7 +269,14 @@ body.drawer-open{overflow:hidden}
         <div class="card" data-icon="D"><span>DUE DATE</span><b id="dueDate">—</b></div>
         <div class="card" data-icon="₱"><span>BALANCE</span><b id="balance">₱0.00</b></div>
       </div>
-      <section class="bill">
+    </section>
+
+    <section id="wifiPane" class="pane"></section>
+    <section id="speedPane" class="pane"></section>
+
+    <section id="billingPane" class="pane">
+      <div class="pane-heading"><div><h1>Billing &amp; Payments</h1><p>Review billing records, settled accounts and payment history.</p></div></div>
+      <section id="currentBill" class="bill">
         <div class="billhead"><div><h2>Current Bill</h2><div class="muted" id="billingPeriod">No billing record</div></div><div class="status" id="billingStatus"></div></div>
         <div class="amount" id="amountDue">₱0.00</div><div class="muted">Total amount due</div>
         <div class="fees">
@@ -277,19 +285,25 @@ body.drawer-open{overflow:hidden}
           <div class="fee"><span>Processing Fee</span><b id="processing">₱0.00</b></div>
           <div class="fee"><span>Extension Fee</span><b id="extension">₱0.00</b></div>
         </div>
-        <div class="actions"><a class="btn primary" href="/payment">Pay Bill</a><button type="button" class="btn secondary" data-open-pane="speedPane">Run Speed Test</button></div>
+        <div class="actions"><a class="btn primary" href="/payment">Pay Bill</a></div>
       </section>
-      <section class="section connection-section"><h2>Connection Status</h2><div class="rows"></div></section>
-    </section>
-
-    <section id="wifiPane" class="pane"></section>
-    <section id="speedPane" class="pane"></section>
-
-    <section id="billingPane" class="pane">
-      <div class="pane-heading"><div><h1>Billing &amp; Payments</h1><p>Review billing records, settled accounts and payment history.</p></div></div>
       <section class="section"><h2>Billing History</h2><p class="section-sub">Your recent monthly billing records and SOA downloads.</p><div id="billRows" class="rows"></div></section>
       <section class="section"><h2>Payment History</h2><p class="section-sub">Payments recorded against your TechGeekPH account.</p><div id="paymentRows" class="rows"></div></section>
     </section>
+
+    <section id="connectionPane" class="pane">
+      <section class="section connection-section">
+        <h2>Connection Status</h2>
+        <div class="rows">
+          <div class="row"><div><b>Account Status</b><small>Current account profile</small></div><div class="status" id="connAccountStatus">—</div></div>
+          <div class="row"><div><b>Connection Health</b><small id="pingDetail">Latest reading</small></div><div class="status" id="pingStatus">—</div></div>
+          <div class="row"><div><b>Online Duration</b><small>Time since last connection</small></div><div class="status" id="onlineDuration">—</div></div>
+          <div class="row"><div><b>Last Checked</b><small>Most recent network reading</small></div><div class="status" id="lastChecked">—</div></div>
+        </div>
+        <button type="button" class="btn secondary" data-open-pane="speedPane">Run Speed Test</button>
+      </section>
+    </section>
+    <section id="soaPane" class="pane"><div class="section" data-statement></div></section>
 
     <section id="supportPane" class="pane">
       <div class="pane-heading"><div><h1>My Ticket</h1><p>Track your installation, repair and service requests.</p></div></div>
@@ -302,7 +316,7 @@ body.drawer-open{overflow:hidden}
     </section>
 
     <section id="accountPane" class="pane">
-      <div class="pane-heading"><div><h1>My Profile</h1><p>Update your personal and contact details securely.</p></div></div>
+      <div class="pane-heading"><div><h1>My Account</h1><p>Manage linked accounts and update your profile.</p></div></div>
 
       <section class="section">
         <h2>My Linked Accounts</h2>
@@ -350,10 +364,10 @@ body.drawer-open{overflow:hidden}
 <script src="app.js?v=20261209-pilot313"></script>
 <script src="chat-center.js?v=20260904-drawer1"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
-<script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-wifi4"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-client314"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/profile.js?v=20261209-profile1"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/speedtest.js?v=20261209-speed1"></script>
-<script src="https://techgeek-ph.github.io/admin-portal/client/portal-ui.js?v=20261209-ui5"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/portal-ui.js?v=20261209-client314"></script>
 <script id="tgMultiAccountFallback">
 (()=>{'use strict';
 if(window.TechGeekMultiAccountNative)return;
@@ -389,51 +403,30 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
   const drawer=document.getElementById('clientDrawer'),fab=document.getElementById('menuFab'),backdrop=document.getElementById('drawerBackdrop'),closeBtn=document.getElementById('drawerClose');
   const pageLabel=document.getElementById('pageLabel'),drawerName=document.getElementById('drawerClientName'),drawerAccount=document.getElementById('drawerAccountNo'),topName=document.getElementById('topName'),topAccount=document.getElementById('topAccount');
   if(!drawer||!fab||!backdrop)return;
-  const pageNames={homePane:'Home',wifiPane:'My Wi-Fi',speedPane:'Speed Test',billingPane:'Billing',chatPane:'Chat',supportPane:'My Ticket',notifPane:'Alerts',accountPane:'Account'};
+  const pageNames={homePane:'Home',wifiPane:'My Wi-Fi',speedPane:'Speed Test',billingPane:'Billing',chatPane:'Chat',supportPane:'My Ticket',notifPane:'Alerts',accountPane:'My Account',connectionPane:'Connection Status',soaPane:'Statement of Account'};
   function openDrawer(){drawer.classList.add('open');backdrop.classList.add('show');drawer.setAttribute('aria-hidden','false');backdrop.setAttribute('aria-hidden','false');fab.setAttribute('aria-expanded','true');document.body.classList.add('drawer-open')}
   function closeDrawer(){drawer.classList.remove('open');backdrop.classList.remove('show');drawer.setAttribute('aria-hidden','true');backdrop.setAttribute('aria-hidden','true');fab.setAttribute('aria-expanded','false');document.body.classList.remove('drawer-open')}
   function syncIdentity(){if(drawerName&&topName)drawerName.textContent=topName.textContent||'Client';if(drawerAccount&&topAccount)drawerAccount.textContent=topAccount.textContent||'Account'}
   fab.addEventListener('click',openDrawer);backdrop.addEventListener('click',closeDrawer);if(closeBtn)closeBtn.addEventListener('click',closeDrawer);
   document.addEventListener('click',e=>{const item=e.target.closest&&e.target.closest('.nav button[data-pane]');if(item){if(pageLabel)pageLabel.textContent=pageNames[item.dataset.pane]||'Client Portal';setTimeout(closeDrawer,60)}});
   const updateBtn=document.getElementById('drawerUpdateBtn'),updateStatus=document.getElementById('drawerUpdateStatus'),updateActions=document.getElementById('drawerUpdateActions');
-  const pilotVersion='3.1.3',pilotVersionCode=3001003,pilotApk='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.3.apk';
-  let updateGeneration=0;
-  function resetDrawerUpdate(){updateGeneration++;if(updateStatus){updateStatus.hidden=true;updateStatus.textContent=''}if(updateActions){updateActions.replaceChildren();updateActions.hidden=true}if(updateBtn)updateBtn.disabled=false}
-  async function checkDrawerUpdate(){
-    resetDrawerUpdate();const generation=updateGeneration;
-    updateBtn.disabled=true;updateStatus.hidden=false;updateStatus.textContent='Checking for updates…';
-    let timeout;
-    try{
-      const token=localStorage.getItem('tg_client_portal_token'),db=window.TechGeekSupabase;
-      if(!token||!db)throw Error('SESSION_NOT_READY');
-      const result=await Promise.race([db.rpc('client_portal_get_data',{p_token:token}),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('TIMEOUT')),12000)})]);
-      if(generation!==updateGeneration||localStorage.getItem('tg_client_portal_token')!==token)return;
-      if(result.error||!result.data?.ok)throw Error('SESSION_NOT_READY');
-      const account=String(result.data.client?.account_no||'').trim().toUpperCase();
-      if(!account)throw Error('ACCOUNT_NOT_READY');
-      const visibleAccount=String(topAccount?.textContent||'').trim().toUpperCase();
-      if(visibleAccount!==account)throw Error('ACCOUNT_NOT_READY');
-      // Use the native updater when supported; the fixed manifest is selected by Android, not this page.
-      if(typeof window.TechGeekUpdate?.postMessage==='function'){
-        window.TechGeekUpdate.postMessage('check');
-        updateStatus.textContent='Check requested. Follow the Android update prompt, if available.';
-        return;
-      }
-      // The signed 3.1.2 pilot is offered only to the server-verified test account.
-      if(account!=='SATR0265'){updateStatus.textContent='No pilot update available for this account.';return;}
-      const version=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);
-      const code=version?Number(version[1])*1000000+Number(version[2])*1000+Number(version[3]):null;
-      if(code!==null&&code>=pilotVersionCode){updateStatus.textContent='Your app is up to date for this pilot (v'+version.slice(1).join('.')+').';return;}
-      updateStatus.textContent='Update available: v'+pilotVersion+' — New logo, SOA PDF fix and native updater.';
-      const download=document.createElement('a');download.href=pilotApk;download.download='TechGeekPH-Client-v'+pilotVersion+'.apk';download.className='drawer-update-btn';download.textContent='Download Update';download.style.cssText='justify-content:center;text-decoration:none;box-sizing:border-box';
-      const note=document.createElement('p');note.className='drawer-update-status';note.textContent='This older app needs a one-time APK update. If the download does not start, open the client portal in your browser. Install over the existing app; do not uninstall.';
-      updateActions.append(download,note);updateActions.hidden=false;
-    }catch(e){if(generation===updateGeneration)updateStatus.textContent='Unable to verify the update. Check your internet connection and try again.'}
-    finally{clearTimeout(timeout);if(generation===updateGeneration)updateBtn.disabled=false;}
-  }
-  updateBtn?.addEventListener('click',checkDrawerUpdate);
-  let lastUpdateAccount=String(topAccount?.textContent||'').trim().toUpperCase();
-  if(topAccount)new MutationObserver(()=>{const current=String(topAccount.textContent||'').trim().toUpperCase();if(current!==lastUpdateAccount){lastUpdateAccount=current;resetDrawerUpdate()}}).observe(topAccount,{childList:true,subtree:true,characterData:true});
+  updateBtn?.addEventListener('click', () => {
+    updateStatus.hidden = false;
+    if (typeof window.TechGeekUpdate?.postMessage === 'function') {
+      window.TechGeekUpdate.postMessage('check');
+      updateStatus.textContent = 'Checking for an Android update. Follow the prompt on your device.';
+      return;
+    }
+    updateStatus.textContent = 'Get the current Android release from the official download page.';
+    if (!updateActions.firstElementChild) {
+      const link = document.createElement('a');
+      link.href = '/downloads';
+      link.className = 'drawer-update-btn';
+      link.textContent = 'Open App Downloads';
+      updateActions.appendChild(link);
+    }
+    updateActions.hidden = false;
+  });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
   if(topName)new MutationObserver(syncIdentity).observe(topName,{childList:true,subtree:true});
   if(topAccount)new MutationObserver(syncIdentity).observe(topAccount,{childList:true,subtree:true});

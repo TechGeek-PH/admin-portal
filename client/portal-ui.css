@@ -313,3 +313,54 @@ body{font-size:15px;line-height:1.45;color:var(--ink)}
   .tg-app-ico{width:50px;height:50px;border-radius:15px}
   .tg-app-ico svg{width:26px;height:26px}
 }
+
+.client-drawer .nav button[data-pane="connectionPane"]:before {
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 18v-3m5 3v-6m5 6V9m5 9V5M2 21h19'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 18v-3m5 3v-6m5 6V9m5 9V5M2 21h19'/%3E%3C/svg%3E");
+}
+#currentBill .actions { display:flex }
+#currentBill .actions .btn { width:100% }
+html.tg-chat-open, html.tg-chat-open body { height:100%; overflow:hidden; overscroll-behavior:none }
+.tg-chat-open #appView:not(.hidden) {
+  position:fixed; inset:var(--client-chat-top,0px) 0 auto;
+  height:100vh; height:var(--client-chat-height,100dvh);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.tg-chat-open #appView .top { position:static; flex:none }
+.tg-chat-open #accountStrip { display:none }
+.tg-chat-open #appView .wrap {
+  flex:1 1 0; min-height:0; margin-top:0; margin-bottom:0; padding-top:8px; padding-bottom:8px;
+  display:flex; flex-direction:column;
+}
+.tg-chat-open #chatPane.active { display:flex; flex:1 1 0; min-height:0; animation:none }
+.tg-chat-open #chatPane .tg-chat-shell {
+  flex:1; min-width:0; min-height:0; margin:0; display:flex; flex-direction:column;
+}
+.tg-chat-open #chatPane .tg-chat-messages {
+  flex:1 1 0; min-height:0; max-height:none; overflow:auto; overscroll-behavior:contain; scroll-behavior:auto;
+}
+.tg-chat-open #chatPane .tg-msg { flex-shrink:0 }
+.tg-chat-open #chatPane .tg-chat-head, .tg-chat-open #chatPane .tg-chat-compose { flex:none }
+.tg-chat-open #chatPane textarea { display:block; height:44px; min-height:44px; max-height:44px; resize:none }
+.tg-chat-open #appView .tg-tabbar { position:static; flex:none }
+.tg-chat-open.tg-chat-short #appView .top { display:none }
+.tg-chat-open.tg-chat-short #chatPane .tg-chat-head, .tg-chat-open.tg-chat-short #chatPane .tg-chat-compose { padding:6px 10px!important }
+.tg-chat-open.tg-chat-short #chatPane .tg-chat-hint { display:none }
+.tg-chat-open.tg-chat-short #chatPane .tg-photo-preview { margin:0; padding:2px 6px }
+.tg-chat-open.tg-chat-short #chatPane .tg-photo-thumb { height:28px; width:28px }
+.tg-chat-open.tg-chat-smallest #appView .tg-tabbar { --tabbar:40px }
+.tg-chat-open.tg-chat-smallest .tg-tabbar button:before { display:none }
+.tg-chat-open.tg-chat-smallest #chatPane .tg-chat-head { display:none }
+.statement-page { max-width:600px; margin:0 auto; padding:12px; font:16px/1.45 system-ui,sans-serif }
+.statement-card { width:100%; max-width:600px; margin:0 auto; box-sizing:border-box; background:white }
+.statement-card [hidden] { display:none!important }
+.statement-card h1 { margin:0 0 12px; font-size:1.35rem }
+.statement-message { border-radius:10px; background:#edf4fa; padding:12px 14px }
+.statement-message.ok { background:#edf8f3; color:#126247 }
+.statement-message.err { background:#fff0f2; color:#992343 }
+.statement-card .row { display:flex; justify-content:space-between; gap:12px; min-height:0; border-bottom:1px solid var(--line) }
+.statement-card .row b { text-align:right; overflow-wrap:anywhere }
+.statement-card .btn, .statement-back { display:flex; justify-content:center; align-items:center; margin:10px 0 0; min-height:44px; width:100%; box-sizing:border-box; text-decoration:none; text-align:center }
+.statement-card .btn { border-radius:10px; font-weight:700 }
+.statement-card .primary { color:white; border:none }
+.statement-back { color:var(--b2) }
