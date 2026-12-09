@@ -110,7 +110,10 @@ async function makePdf(){if(!ctx)throw new Error('Billing record is not ready.')
   const pdfBlob=pdf.output('blob');
   if(!pdfBlob||!pdfBlob.size)throw new Error('Generated PDF file is empty.');
   const filename='TechGeekPH-SOA-'+safe.slice(0,120)+'.pdf';
-  const isAndroidApp=/TechGeekPHClient\//i.test(navigator.userAgent);
+  const ua=navigator.userAgent||'';
+  // Android WebViews (older TechGeekPH app, Facebook/Messenger browser) can't save a blob download: say so plainly
+  // instead of pretending the file went to Downloads.
+  const isAndroidApp=/TechGeekPHClient\//i.test(ua)||/; wv\)/.test(ua)||/FBAN|FBAV|FB_IAB|Instagram/i.test(ua);
   if(window.TechGeekPdf&&typeof window.TechGeekPdf.postMessage==='function'){
    if(pdfBlob.size>5*1024*1024)throw new Error('SOA PDF exceeds the 5 MB app download limit.');
    btn.textContent='Saving PDF…';
@@ -119,7 +122,7 @@ async function makePdf(){if(!ctx)throw new Error('Billing record is not ready.')
    return;
   }
   if(isAndroidApp){
-   throw new Error('This app version cannot save PDF files. Update TechGeekPH Client and Android System WebView, or use the Client Portal in Chrome.');
+   throw new Error('This version of the app cannot save PDF files yet. To download your SOA, open client.network-techgeekph.com in Chrome, sign in, then go to Billing.');
   }
   if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl);
   lastPdfUrl=URL.createObjectURL(pdfBlob);

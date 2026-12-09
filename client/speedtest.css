@@ -1,0 +1,86 @@
+/* TechGeekPH Client Portal — Speed Test pane (client/speedtest.js). Uses the portal-ui.css tokens. */
+#speedPane [hidden]{display:none!important}
+#speedPane .st-card{border-radius:var(--r,14px)}
+#speedPane .st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#speedPane .st-brand{display:flex;align-items:center;gap:11px;min-width:0}
+#speedPane .st-brand b{display:block;font-size:15px;color:var(--ink,#101c2b);letter-spacing:-.01em}
+#speedPane .st-brand small{display:block;font-size:12px;color:var(--m,#617286);margin-top:1px}
+#speedPane .st-logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,#0b5f93,#14a9c4);color:#fff;box-shadow:0 6px 14px rgba(11,95,147,.25)}
+#speedPane .st-logo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#speedPane .st-logo svg circle{fill:currentColor;stroke:none}
+#speedPane .st-plan{font-size:12.5px;font-weight:700;color:var(--b,#0b5f93);background:#e8f3fa;border-radius:999px;padding:6px 12px}
+
+#speedPane .st-stage{display:flex;justify-content:center;padding:8px 0 0;margin-bottom:-9%}
+#speedPane .st-gauge{position:relative;width:min(300px,82vw);aspect-ratio:1}
+#speedPane .st-svg{width:100%;height:100%;display:block;overflow:visible}
+#speedPane .st-track{fill:none;stroke:#e6edf3;stroke-width:13;stroke-linecap:round}
+#speedPane .st-arc{fill:none;stroke-width:13;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(21,150,200,.35))}
+#speedPane .st-ticks text{font-size:10.5px;font-weight:600;fill:#8a99ab;font-family:inherit}
+#speedPane .st-center{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:6px}
+
+#speedPane .st-go{width:46%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;font:inherit;font-size:clamp(30px,9vw,40px);font-weight:800;
+  letter-spacing:.02em;color:#fff;background:radial-gradient(circle at 35% 30%,#1fb9d6,#0b5f93 72%);
+  box-shadow:0 0 0 6px rgba(21,150,200,.12),0 0 0 13px rgba(21,150,200,.06),0 14px 30px rgba(11,95,147,.32);
+  transition:transform .15s ease,box-shadow .2s ease;animation:stPulse 2.6s ease-in-out infinite}
+#speedPane .st-go:hover{transform:scale(1.03)}
+#speedPane .st-go:active{transform:scale(.97)}
+#speedPane .st-go:focus-visible{outline:3px solid #0b5f93;outline-offset:6px}
+@keyframes stPulse{0%,100%{box-shadow:0 0 0 6px rgba(21,150,200,.12),0 0 0 13px rgba(21,150,200,.06),0 14px 30px rgba(11,95,147,.32)}
+  50%{box-shadow:0 0 0 9px rgba(21,150,200,.16),0 0 0 20px rgba(21,150,200,.05),0 14px 30px rgba(11,95,147,.32)}}
+@media (prefers-reduced-motion:reduce){#speedPane .st-go{animation:none}}
+
+#speedPane .st-phase{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#0f88b7;
+  display:inline-flex;align-items:center;gap:6px}
+#speedPane .st-phase:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;animation:stBlink 1s ease-in-out infinite}
+#speedPane .st-phase.upload{color:#7b4fe6}
+#speedPane .st-phase.latency,#speedPane .st-phase.starting{color:var(--m,#617286)}
+#speedPane .st-phase.done{color:var(--ok,#11845c)}
+#speedPane .st-phase.done:before{animation:none}
+@keyframes stBlink{50%{opacity:.25}}
+#speedPane .st-num{font-size:clamp(38px,12vw,54px);font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--ink,#101c2b);
+  font-variant-numeric:tabular-nums;margin-top:4px}
+#speedPane .st-unit{font-size:13px;font-weight:700;color:var(--m,#617286)}
+#speedPane .st-stop{margin-top:10px;border:1px solid var(--line,#e2e8ef);background:#fff;color:var(--ink2,#2e3f52);border-radius:999px;
+  font:inherit;font-size:12.5px;font-weight:700;padding:6px 16px;cursor:pointer}
+#speedPane .st-stop:hover{border-color:#c7d2de}
+
+#speedPane .st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+#speedPane .st-stat{background:var(--soft,#f7f9fb);border:1px solid var(--line2,#eef2f6);border-radius:12px;padding:12px 12px 11px;text-align:center;
+  transition:border-color .2s ease,background .2s ease}
+#speedPane .st-stat small{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--m,#617286)}
+#speedPane .st-stat small i{width:8px;height:8px;border-radius:50%;background:#1596c8}
+#speedPane .st-up small i{background:#7b4fe6}
+#speedPane .st-ping small i{background:#f0a024}
+#speedPane .st-stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink,#101c2b);margin-top:3px;font-variant-numeric:tabular-nums}
+#speedPane .st-stat em{display:block;font-style:normal;font-size:11.5px;color:var(--m,#617286)}
+#speedPane .st-stat.is-live{border-color:#9fd3ea;background:#f1f9fd}
+#speedPane .st-up.is-live{border-color:#cbb8f6;background:#f6f2fe}
+
+#speedPane .st-verdict{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;font-weight:600}
+#speedPane .st-verdict.ok{background:#eefaf5;color:#0f6b4b}
+#speedPane .st-verdict.mid{background:#eef6fc;color:#0b4f7a}
+#speedPane .st-verdict.warn{background:#fff6e8;color:#8a4b00}
+#speedPane .st-actions{display:flex;gap:10px;margin-top:12px}
+#speedPane .st-actions .btn{flex:1;justify-content:center}
+#speedPane .st-note{margin:12px 2px 0;font-size:12px;color:var(--m,#617286);line-height:1.5}
+
+#speedPane .st-hist{margin-top:10px;border:1px solid var(--line2,#eef2f6);border-radius:12px;overflow:hidden}
+#speedPane .st-hrow{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr;gap:8px;padding:10px 12px;font-size:13px;color:var(--ink2,#2e3f52);
+  border-top:1px solid var(--line2,#eef2f6)}
+#speedPane .st-hrow:first-child{border-top:0}
+#speedPane .st-hrow b{color:var(--ink,#101c2b);font-variant-numeric:tabular-nums}
+#speedPane .st-hhead{background:var(--soft,#f7f9fb);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--m,#617286)}
+#speedPane .st-tips h2{margin-top:0}
+#speedPane .st-tips ul{margin:8px 0 0;padding-left:18px;color:var(--ink2,#2e3f52);font-size:13.5px;line-height:1.6}
+#speedPane .st-tips li+li{margin-top:4px}
+
+@media (max-width:420px){
+  #speedPane .st-stats{gap:7px}
+  #speedPane .st-stat{padding:10px 6px}
+  #speedPane .st-stat b{font-size:20px}
+  #speedPane .st-hrow{grid-template-columns:1.2fr 1fr 1fr .7fr;font-size:12px;padding:9px 10px}
+}
+
+/* drawer menu icon for Speed Test (same style as the other menu icons in portal-ui.css) */
+.client-drawer .nav button[data-pane="speedPane"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2017a8%208%200%201%201%2016%200%22/%3E%3Cpath%20d=%22m12%2017%204.5-5%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2217%22%20r=%221.2%22%20fill=%22black%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2017a8%208%200%201%201%2016%200%22/%3E%3Cpath%20d=%22m12%2017%204.5-5%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2217%22%20r=%221.2%22%20fill=%22black%22/%3E%3C/svg%3E")}

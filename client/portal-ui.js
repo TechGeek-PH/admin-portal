@@ -14,7 +14,7 @@
     ['chatPane', 'Chat'],
     ['more', 'More'],
   ];
-  const NAMES = { homePane: 'Home', wifiPane: 'My Wi-Fi', billingPane: 'Billing', chatPane: 'Chat', supportPane: 'My Ticket', notifPane: 'Alerts', accountPane: 'Account' };
+  const NAMES = { homePane: 'Home', wifiPane: 'My Wi-Fi', speedPane: 'Speed Test', billingPane: 'Billing', chatPane: 'Chat', supportPane: 'My Ticket', notifPane: 'Alerts', accountPane: 'Account' };
 
   /* ---------- Home "apps": big, colourful, easy-to-tap shortcuts like a phone home screen ---------- */
   const SVG = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -40,7 +40,7 @@
     { id: 'chat', label: 'Chat Support', pane: 'chatPane', c: 'green' },
     { id: 'bill', label: 'Billing', pane: 'billingPane', c: 'sky' },
     { id: 'receipt', label: 'Payments', pane: 'billingPane', target: '#paymentRows', c: 'emerald' },
-    { id: 'speed', label: 'Speed Test', href: 'https://www.speedtest.net/', ext: true, c: 'violet' },
+    { id: 'speed', label: 'Speed Test', pane: 'speedPane', c: 'violet' },
     { id: 'ticket', label: 'Repair & Ticket', pane: 'supportPane', c: 'orange' },
     { id: 'bell', label: 'Alerts', pane: 'notifPane', c: 'rose' },
     { id: 'accounts', label: 'My Accounts', pane: 'accountPane', target: '#linkedAccountsList', c: 'slate' },

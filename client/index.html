@@ -189,6 +189,7 @@ body.drawer-open{overflow:hidden}
 
 </style>
 <link rel="stylesheet" href="https://techgeek-ph.github.io/admin-portal/client/portal-ui.css?v=20261209-ui4">
+<link rel="stylesheet" href="https://techgeek-ph.github.io/admin-portal/client/speedtest.css?v=20261209-speed1">
 </head>
 <body>
 <section id="loginView" class="login">
@@ -222,6 +223,7 @@ body.drawer-open{overflow:hidden}
     <nav class="nav" aria-label="Client portal navigation">
       <button data-pane="homePane" class="active">Home</button>
       <button data-pane="wifiPane">Wi-Fi</button>
+      <button data-pane="speedPane">Speed Test</button>
       <button data-pane="billingPane">Billing</button>
       <button data-pane="supportPane">My Ticket</button>
       <button data-pane="notifPane">Alerts</button>
@@ -275,12 +277,13 @@ body.drawer-open{overflow:hidden}
           <div class="fee"><span>Processing Fee</span><b id="processing">₱0.00</b></div>
           <div class="fee"><span>Extension Fee</span><b id="extension">₱0.00</b></div>
         </div>
-        <div class="actions"><a class="btn primary" href="/payment">Pay Bill</a><a class="btn secondary" href="https://www.speedtest.net/" target="_blank" rel="noopener">Run Speed Test</a></div>
+        <div class="actions"><a class="btn primary" href="/payment">Pay Bill</a><button type="button" class="btn secondary" data-open-pane="speedPane">Run Speed Test</button></div>
       </section>
       <section class="section connection-section"><h2>Connection Status</h2><div class="rows"></div></section>
     </section>
 
     <section id="wifiPane" class="pane"></section>
+    <section id="speedPane" class="pane"></section>
 
     <section id="billingPane" class="pane">
       <div class="pane-heading"><div><h1>Billing &amp; Payments</h1><p>Review billing records, settled accounts and payment history.</p></div></div>
@@ -349,7 +352,8 @@ body.drawer-open{overflow:hidden}
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-wifi4"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/profile.js?v=20261209-profile1"></script>
-<script src="https://techgeek-ph.github.io/admin-portal/client/portal-ui.js?v=20261209-ui4"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/speedtest.js?v=20261209-speed1"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/portal-ui.js?v=20261209-ui5"></script>
 <script id="tgMultiAccountFallback">
 (()=>{'use strict';
 if(window.TechGeekMultiAccountNative)return;
@@ -385,7 +389,7 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
   const drawer=document.getElementById('clientDrawer'),fab=document.getElementById('menuFab'),backdrop=document.getElementById('drawerBackdrop'),closeBtn=document.getElementById('drawerClose');
   const pageLabel=document.getElementById('pageLabel'),drawerName=document.getElementById('drawerClientName'),drawerAccount=document.getElementById('drawerAccountNo'),topName=document.getElementById('topName'),topAccount=document.getElementById('topAccount');
   if(!drawer||!fab||!backdrop)return;
-  const pageNames={homePane:'Home',wifiPane:'My Wi-Fi',billingPane:'Billing',chatPane:'Chat',supportPane:'My Ticket',notifPane:'Alerts',accountPane:'Account'};
+  const pageNames={homePane:'Home',wifiPane:'My Wi-Fi',speedPane:'Speed Test',billingPane:'Billing',chatPane:'Chat',supportPane:'My Ticket',notifPane:'Alerts',accountPane:'Account'};
   function openDrawer(){drawer.classList.add('open');backdrop.classList.add('show');drawer.setAttribute('aria-hidden','false');backdrop.setAttribute('aria-hidden','false');fab.setAttribute('aria-expanded','true');document.body.classList.add('drawer-open')}
   function closeDrawer(){drawer.classList.remove('open');backdrop.classList.remove('show');drawer.setAttribute('aria-hidden','true');backdrop.setAttribute('aria-hidden','true');fab.setAttribute('aria-expanded','false');document.body.classList.remove('drawer-open')}
   function syncIdentity(){if(drawerName&&topName)drawerName.textContent=topName.textContent||'Client';if(drawerAccount&&topAccount)drawerAccount.textContent=topAccount.textContent||'Account'}
