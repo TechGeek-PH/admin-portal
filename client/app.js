@@ -33,16 +33,14 @@ function showPilotUpdate(){
    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tgph-pilot-312:'+account));
    const digest=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
    if(!panel.isConnected||String(data?.client?.account_no||'').trim().toUpperCase()!==account)return;
+   if(typeof window.TechGeekUpdate?.postMessage==='function'){window.TechGeekUpdate.postMessage('check');status.textContent='Check requested. Follow the Android update prompt, if available.';return;}
    if(digest!=='2d43e01ca0723b4f59411f92c3d3d08c0203b1bd1dcc14fe20d8e0ff3239195d'){status.textContent='No pilot update available for this account.';return}
    const version=appVersion();
    if(version&&version.code>=3001002){status.textContent='Your app is up to date for this pilot.';return}
    status.textContent='Version '+pilotVersion+' available — SOA PDF download, open and share fix.'+(version?'':' Installed app version could not be detected.');
-   const note=document.createElement('p');note.className='section-sub';note.textContent='Copy the link, open it in Chrome, then open the downloaded APK and choose Update. Do not uninstall your app.';
-   const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=pilotApkUrl;input.setAttribute('aria-label','APK download link');input.style.cssText='width:100%;font-size:12px;padding:9px;box-sizing:border-box';
-   const copy=document.createElement('button');copy.type='button';copy.className='btn primary';copy.textContent='Copy update link';copy.style.cssText='width:100%;margin-top:10px';
-   const feedback=document.createElement('p');feedback.setAttribute('role','status');feedback.className='section-sub';
-   copy.onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pilotApkUrl);else{input.select();if(!document.execCommand('copy'))throw Error('copy unavailable')}feedback.textContent='Link copied. Open Chrome and paste it.'}catch(_){input.focus();input.select();feedback.textContent='Select and copy the link, then paste it in Chrome.'}};
-   actions.append(note,input,copy,feedback);
+   const download=document.createElement('a');download.href=pilotApkUrl;download.download='TechGeekPH-Client-v'+pilotVersion+'.apk';download.className='btn primary';download.textContent='Download Update';download.style.cssText='display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box';
+   const note=document.createElement('p');note.className='section-sub';note.textContent='This older app needs a one-time APK update. If the download does not start, open the client portal in your browser. Install over the existing app; do not uninstall.';
+   actions.append(download,note);
   }catch(e){status.textContent='Unable to check for updates. Please try again.';console.warn('Pilot update check unavailable',e)}
   finally{btn.disabled=false}
  };
