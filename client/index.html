@@ -408,17 +408,21 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
       if(!account)throw Error('ACCOUNT_NOT_READY');
       const visibleAccount=String(topAccount?.textContent||'').trim().toUpperCase();
       if(visibleAccount!==account)throw Error('ACCOUNT_NOT_READY');
+      // Use the native updater when supported; the fixed manifest is selected by Android, not this page.
+      if(typeof window.TechGeekUpdate?.postMessage==='function'){
+        window.TechGeekUpdate.postMessage('check');
+        updateStatus.textContent='Checking in the Android app updater…';
+        return;
+      }
       // The signed 3.1.2 pilot is offered only to the server-verified test account.
       if(account!=='SATR0265'){updateStatus.textContent='No pilot update available for this account.';return;}
       const version=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);
       const code=version?Number(version[1])*1000000+Number(version[2])*1000+Number(version[3]):null;
       if(code!==null&&code>=pilotVersionCode){updateStatus.textContent='Your app is up to date for this pilot (v'+version.slice(1).join('.')+').';return;}
-      updateStatus.textContent=(version?'Current: v'+version.slice(1).join('.')+' · ':'App version not detected · ')+'Update available: v'+pilotVersion+' — SOA PDF fix.';
-      const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=pilotApk;input.setAttribute('aria-label','APK update link');input.style.cssText='width:100%;min-width:0;font-size:12px;padding:8px;box-sizing:border-box';
-      const copy=document.createElement('button');copy.type='button';copy.className='drawer-update-btn';copy.textContent='Copy update link';
-      const note=document.createElement('p');note.className='drawer-update-status';note.textContent='Open the link in Chrome, download the APK and choose Update. Do not uninstall.';
-      copy.onclick=async()=>{if(generation!==updateGeneration)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pilotApk);else{input.select();if(!document.execCommand('copy'))throw Error('COPY_UNAVAILABLE')}note.textContent='Link copied. Paste it in Chrome.'}catch(_){input.focus();input.select();note.textContent='Select and copy the link, then paste it in Chrome.'}};
-      updateActions.append(input,copy,note);updateActions.hidden=false;
+      updateStatus.textContent='Update available: v'+pilotVersion+' — SOA PDF fix.';
+      const download=document.createElement('a');download.href=pilotApk;download.download='TechGeekPH-Client-v'+pilotVersion+'.apk';download.className='drawer-update-btn';download.textContent='Download Update';download.style.cssText='justify-content:center;text-decoration:none;box-sizing:border-box';
+      const note=document.createElement('p');note.className='drawer-update-status';note.textContent='This older app needs a one-time APK update. If the download does not start, open the client portal in your browser. Install over the existing app; do not uninstall.';
+      updateActions.append(download,note);updateActions.hidden=false;
     }catch(e){if(generation===updateGeneration)updateStatus.textContent='Unable to verify the update. Check your internet connection and try again.'}
     finally{clearTimeout(timeout);if(generation===updateGeneration)updateBtn.disabled=false;}
   }
