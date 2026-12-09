@@ -3,7 +3,10 @@
    the modem, and a form to change the Wi-Fi name / password from anywhere (mobile data included).
    Data: client_portal_get_wifi + client_portal_get_devices (session token checked by the database).
    Changes and device refreshes go to the TechGeekPH router service, which checks the same token, applies the change on
-   the modem, limits it (3 changes a day, one refresh every 10 minutes) and notifies the client's chat and staff. */
+   the modem, limits it (3 changes a day, one refresh every 10 minutes) and notifies the client's chat and staff.
+   Opening this tab (or returning to it) does the "Connect to my modem" read by itself whenever the modem is already
+   known online and there isn't a fresh enough read on hand — see maybeAutoConnect(). The manual button stays as a
+   fallback for when that can't run (modem offline, rate-limited) or needs a retry. */
 (() => {
   'use strict';
   if (window.__tgWifiPortal) return;
@@ -90,7 +93,9 @@
   }
 
   /* ------------------------------------------------------------------ data */
-  async function load(force = false) {
+  // `auto` lets a caller ask for the "Connect to my modem" read to start by itself right after
+  // the data loads, instead of waiting for a tap — see maybeAutoConnect() below.
+  async function load(force = false, auto = false) {
     if (!token() || st.loading) return;
     const acc = ($('topAccount')?.textContent || '').trim();
     if (!force && st.wifi && acc === st.account && Date.now() - (st.at || 0) < 30000) return;
@@ -115,6 +120,7 @@
     } finally {
       st.loading = false;
       render();
+      if (auto) maybeAutoConnect();
     }
   }
 
@@ -131,6 +137,24 @@
   function waitLeft() {
     const w = Number(st.wifi?.refresh_wait_s || 0);
     return Math.max(0, Math.ceil(w - (Date.now() - (st.at || Date.now())) / 1000));
+  }
+  function wifiPaneActive() {
+    const p = $('wifiPane');
+    return Boolean(p && p.classList.contains('active'));
+  }
+  // Does, by itself, what the "Connect to my modem" button would do — so most clients never have
+  // to tap it. Fires only when the client is actually looking at My Wi-Fi (not from the quiet
+  // 5-minute background refresh), and only in exactly the cases where that button would be live
+  // and enabled: modem already known online, not rate-limited, not already connected/connecting,
+  // and the form would otherwise be waiting on a fresh read. A failed attempt still shows its
+  // usual message and the manual button right under it, in case the client wants to try again.
+  function maybeAutoConnect() {
+    if (!wifiPaneActive()) return;
+    const w = st.wifi;
+    if (!w || st.connecting || st.refreshing || st.saving) return;
+    if (!w.online || waitLeft() > 0) return;
+    const showsConnect = (!w.can_change && CONNECT_CLEARS.has(w.reason)) || (w.can_change && !connectedAt());
+    if (showsConnect) connectModem('auto');
   }
   async function loadFresh() {
     for (let i = 0; i < 100 && st.loading; i++) await new Promise((r) => setTimeout(r, 150));
@@ -490,7 +514,8 @@
     }
   }
 
-  // "Connect to my modem" and "Refresh" in Connected devices are the same live read of the modem.
+  // "Connect to my modem", "Refresh" in Connected devices, and maybeAutoConnect() above all start
+  // the same live read of the modem — it fills in both the Wi-Fi form and the device list together.
   async function connectModem(source) {
     if (st.refreshing || st.connecting) return;
     const acct = st.account;
@@ -525,7 +550,9 @@
       }
     } else if (ok && $('wfForm')) {
       msg('Connected. Your current Wi-Fi settings are loaded — type a new Wi-Fi name or password below.', 'ok');
-      $('wfSsid24')?.focus({ preventScroll: true });
+      // Only move focus (and so pop the keyboard on phones) when the client tapped Connect
+      // themselves — not when this ran by itself on page entry.
+      if (source === 'connect') $('wfSsid24')?.focus({ preventScroll: true });
     }
   }
 
@@ -538,17 +565,17 @@
   function start() {
     if (!window.TechGeekSupabase || !document.querySelector('.wrap')) { setTimeout(start, 200); return; }
     pane();
-    load(true);
+    load(true, true);
     const top = $('topAccount');
     if (top) new MutationObserver(() => {
       const acc = (top.textContent || '').trim();
-      if (acc && acc !== st.account) load(true);
+      if (acc && acc !== st.account) load(true, true);
     }).observe(top, { childList: true, characterData: true, subtree: true });
     document.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('[data-pane="wifiPane"]');
-      if (b) load(false);
+      if (b) load(false, true);
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false, true); });
     setInterval(() => { if (!document.hidden && !st.saving) load(true); }, 5 * 60 * 1000);
     // Keep the "Try again in N min" countdown and the connected state current.
     setInterval(() => {
