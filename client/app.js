@@ -9,37 +9,45 @@ function notice(id,text,kind='err'){const n=$(id);if(!n)return;n.textContent=tex
 function clearNotice(id){const n=$(id);if(!n)return;n.className='notice';n.textContent=''}
 async function rpc(name,args){if(!db)throw new Error('Portal connection is not ready.');const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 function setupConnectionPanel(){const sec=[...document.querySelectorAll('#homePane .section')].find(s=>s.querySelector('h2')?.textContent.trim()==='Connection Status');if(!sec)return;sec.innerHTML=`<h2>Connection Status</h2><p class="muted">Live status based on your account profile and connection.</p><div class="rows"><div class="row"><div><b>Account Status</b><small>Current account profile status</small></div><div id="connAccountStatus" class="status">—</div></div><div class="row"><div><b>Connection Health</b><small id="pingDetail">Live MikroTik PPPoE ping</small></div><div id="pingStatus" class="status">—</div></div><div class="row"><div><b>Online Duration</b><small>Continuous connection since last reconnected</small></div><div id="onlineDuration" class="status">—</div></div><div class="row"><div><b>Last Checked</b><small>Most recent network status update</small></div><div id="lastChecked" class="status">—</div></div></div><div class="muted" style="margin-top:10px;padding:9px 10px;border-radius:10px;background:#f4f8fc"><b style="color:#16865e">● GOOD</b> &nbsp; <b style="color:#b86c00">● FAIR</b> &nbsp; <b style="color:#b86c00">● HIGH LATENCY</b> &nbsp; <b style="color:#b42345">● POOR / NO CONNECTION</b></div>`}
-// Pilot update notice: only after the server-verified account has loaded.
-// This is a portal notice, not the global native updater.
+// Manual app update check; keep the pilot release restricted to the selected authenticated account.
 const pilotApkUrl='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.2.apk';
-let pilotDismissed=false;
-function removePilotUpdate(){const d=$('pilotUpdateDialog');if(d?.open)d.close();d?.remove();$('pilotUpdatePanel')?.remove()}
-async function showPilotUpdate(){
+const pilotVersion='3.1.2';
+function removePilotUpdate(){ $('pilotUpdatePanel')?.remove(); }
+function appVersion(){const v=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);return v?{name:v.slice(1).join('.'),code:Number(v[1])*1000000+Number(v[2])*1000+Number(v[3])}:null}
+function showPilotUpdate(){
  const account=String(data?.client?.account_no||'').trim().toUpperCase();
- const version=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);
- if(!account||!version||!window.crypto?.subtle||Number(version[1])*1000000+Number(version[2])*1000+Number(version[3])>=3001002){removePilotUpdate();return}
- try{
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tgph-pilot-312:'+account));
-  const digest=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
-  if(String(data?.client?.account_no||'').trim().toUpperCase()!==account)return;
-  if(digest!=='2d43e01ca0723b4f59411f92c3d3d08c0203b1bd1dcc14fe20d8e0ff3239195d'){removePilotUpdate();return}
-  if($('pilotUpdatePanel'))return;
-  const panel=document.createElement('section');panel.id='pilotUpdatePanel';panel.className='section';
-  const title=document.createElement('h2');title.textContent='App Update Available';
-  const desc=document.createElement('p');desc.className='section-sub';desc.textContent='Pilot version 3.1.2 — SOA PDF download fix.';
-  const btn=document.createElement('button');btn.type='button';btn.className='btn primary';btn.textContent='Update App';btn.style.width='100%';
-  panel.append(title,desc,btn);$('accountPane')?.prepend(panel);
-  const dialog=document.createElement('dialog');dialog.id='pilotUpdateDialog';dialog.setAttribute('aria-labelledby','pilotUpdateTitle');dialog.style.cssText='width:min(90vw,420px);max-height:85vh;overflow:auto;border:0;border-radius:16px;padding:22px;color:#172033;background:#fff;box-shadow:0 12px 60px #0006';
-  dialog.innerHTML='<h2 id="pilotUpdateTitle" style="margin:0 0 8px">App Update Available</h2><p style="margin:0 0 12px">TechGeekPH Client v3.1.2 — fixed SOA PDF downloads, Open PDF and Share PDF.</p><p style="margin:0 0 12px">For this pilot, copy the link and open it in Chrome. Open the downloaded APK and choose Update. Do not uninstall the app.</p><input id="pilotUpdateLink" readonly aria-label="Pilot APK download link" style="width:100%;font-size:12px;padding:9px;box-sizing:border-box"><button id="pilotCopyLink" class="btn primary" type="button" style="width:100%;margin-top:10px">Copy update link</button><p id="pilotCopyStatus" role="status" style="font-size:13px"></p><button id="pilotLater" class="btn secondary" type="button" style="width:100%">Later</button>';
-  $('appView').append(dialog);const input=$('pilotUpdateLink');input.value=pilotApkUrl;
-  const open=()=>{if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}};
-  btn.onclick=open;$('pilotLater').onclick=()=>{pilotDismissed=true;if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
-  dialog.addEventListener('cancel',()=>{pilotDismissed=true});
-  $('pilotCopyLink').onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pilotApkUrl);else{input.select();if(!document.execCommand('copy'))throw Error('copy unavailable')} $('pilotCopyStatus').textContent='Link copied. Open Chrome and paste the link.'}catch(_){input.focus();input.select();$('pilotCopyStatus').textContent='Select and copy the link above, then paste it into Chrome.'}};
-  if(!pilotDismissed)open();
- }catch(e){console.warn('Pilot update notice unavailable',e)}
+ const pane=$('accountPane');if(!account||!pane){removePilotUpdate();return}
+ const existing=$('pilotUpdatePanel');if(existing?.dataset.account===account)return;
+ removePilotUpdate();
+ const panel=document.createElement('section');panel.id='pilotUpdatePanel';panel.className='section';panel.dataset.account=account;
+ const title=document.createElement('h2');title.textContent='App Update';
+ const current=document.createElement('p');current.className='section-sub';current.textContent='Current version: '+(appVersion()?.name||'Not detected (browser or older app)');
+ const btn=document.createElement('button');btn.type='button';btn.className='btn primary';btn.textContent='Check for Update';btn.style.width='100%';
+ const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.className='section-sub';
+ const actions=document.createElement('div');
+ panel.append(title,current,btn,status,actions);pane.prepend(panel);
+ btn.onclick=async()=>{
+  btn.disabled=true;status.textContent='Checking for updates…';actions.replaceChildren();
+  try{
+   if(!window.crypto?.subtle)throw new Error('Secure update check unavailable');
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tgph-pilot-312:'+account));
+   const digest=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+   if(!panel.isConnected||String(data?.client?.account_no||'').trim().toUpperCase()!==account)return;
+   if(digest!=='2d43e01ca0723b4f59411f92c3d3d08c0203b1bd1dcc14fe20d8e0ff3239195d'){status.textContent='No pilot update available for this account.';return}
+   const version=appVersion();
+   if(version&&version.code>=3001002){status.textContent='Your app is up to date for this pilot.';return}
+   status.textContent='Version '+pilotVersion+' available — SOA PDF download, open and share fix.'+(version?'':' Installed app version could not be detected.');
+   const note=document.createElement('p');note.className='section-sub';note.textContent='Copy the link, open it in Chrome, then open the downloaded APK and choose Update. Do not uninstall your app.';
+   const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=pilotApkUrl;input.setAttribute('aria-label','APK download link');input.style.cssText='width:100%;font-size:12px;padding:9px;box-sizing:border-box';
+   const copy=document.createElement('button');copy.type='button';copy.className='btn primary';copy.textContent='Copy update link';copy.style.cssText='width:100%;margin-top:10px';
+   const feedback=document.createElement('p');feedback.setAttribute('role','status');feedback.className='section-sub';
+   copy.onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pilotApkUrl);else{input.select();if(!document.execCommand('copy'))throw Error('copy unavailable')}feedback.textContent='Link copied. Open Chrome and paste it.'}catch(_){input.focus();input.select();feedback.textContent='Select and copy the link, then paste it in Chrome.'}};
+   actions.append(note,input,copy,feedback);
+  }catch(e){status.textContent='Unable to check for updates. Please try again.';console.warn('Pilot update check unavailable',e)}
+  finally{btn.disabled=false}
+ };
 }
-function showLogin(){removePilotUpdate();pilotDismissed=false;$('loginView').classList.remove('hidden');$('appView').classList.add('hidden')}
+function showLogin(){removePilotUpdate();$('loginView').classList.remove('hidden');$('appView').classList.add('hidden')}
 function showApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden')}
 function latestCheck(net,ppp){const vals=[net.last_checked_at,ppp.last_checked_at].filter(Boolean).map(v=>new Date(v)).filter(d=>!isNaN(d));if(!vals.length)return null;return new Date(Math.max(...vals.map(d=>d.getTime()))).toISOString()}
 function profileLabel(ppp,net,c){const profile=String(ppp.profile||'').trim();const up=profile.toUpperCase();if(net.is_reachable===false)return{label:'Deactivated / Disconnected',active:false};if(/EXPIRED/.test(up))return{label:'Deactivated / Expired',active:false};if(/DISCONNECT|SUSPEND|BLOCK/.test(up))return{label:'Deactivated / Disconnected',active:false};if(ppp.secret_found===false)return{label:'Deactivated / No Account',active:false};if(ppp.secret_disabled===true)return{label:'Deactivated / Disconnected',active:false};if(profile)return{label:'Active / '+profile,active:true};const fallback=String(c.speed||c.plan||'Active').trim();return{label:'Active / '+fallback,active:true}}
