@@ -35,7 +35,16 @@
     lan: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="11" rx="1.8"/><path d="M9 20h6M12 15v5"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.6L20 15.5M20 20v-4.5h-4.5"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    router: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M10.5 16.5h.01M15.5 13V8.5"/><path d="M12.6 6.4a4 4 0 0 1 5.8 0M10.5 4.2a7 7 0 0 1 10 0"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   };
+  // Changing the Wi-Fi starts with "Connect to my modem": a live read of the modem (the same as Refresh in
+  // Connected devices) that loads the current Wi-Fi name. A read in the last 10 minutes counts as connected,
+  // and a connection made on this page stays open for 30 minutes (longer while the client is typing).
+  const READ_FRESH_MS = 10 * 60 * 1000;
+  const CONNECT_KEEP_MS = 30 * 60 * 1000;
+  const CONNECT_CLEARS = new Set(['NOT_CHECKED']); // reasons a live read can resolve
+  const STEPS = [[0, 'Connecting to your modem'], [6, 'Signing in securely'], [14, 'Loading your Wi-Fi settings']];
   const BANDS = [
     { key: '2.4GHz', label: 'Wi-Fi 2.4GHz', cls: 'b24', icon: 'phone' },
     { key: '5GHz', label: 'Wi-Fi 5GHz', cls: 'b5', icon: 'phone' },
@@ -53,7 +62,10 @@
     DAILY_LIMIT: "You've reached today's limit of 3 Wi-Fi changes. You can change it again tomorrow.",
   };
 
-  const st = { wifi: null, devices: null, missing: false, account: null, loading: false, saving: false, refreshing: false, shown: {} };
+  const st = {
+    wifi: null, devices: null, missing: false, account: null, loading: false, saving: false, refreshing: false, shown: {},
+    conn: { at: 0, touched: 0, acct: '' }, connecting: false, connStarted: 0, connErr: '',
+  };
 
   async function rpc(name, args) {
     const db = window.TechGeekSupabase;
@@ -107,6 +119,24 @@
   }
 
   /* ------------------------------------------------------------------ helpers */
+  // When the modem was last read (0 = not connected): this page's own connection, or any read in the last 10 minutes.
+  function connectedAt() {
+    const now = Date.now();
+    const c = st.conn;
+    const mine = c.acct === st.account && now - Math.max(c.at, c.touched) < CONNECT_KEEP_MS ? c.at : 0;
+    const read = st.devices?.updated_at ? new Date(st.devices.updated_at).getTime() : 0;
+    return Math.max(mine, read && now - read < READ_FRESH_MS ? read : 0);
+  }
+  // Seconds until the modem may be read again (one read every 10 minutes), counted from when the data was loaded.
+  function waitLeft() {
+    const w = Number(st.wifi?.refresh_wait_s || 0);
+    return Math.max(0, Math.ceil(w - (Date.now() - (st.at || Date.now())) / 1000));
+  }
+  async function loadFresh() {
+    for (let i = 0; i < 100 && st.loading; i++) await new Promise((r) => setTimeout(r, 150));
+    await load(true);
+  }
+
   function deviceStats() {
     const list = st.devices?.devices || [];
     const counts = {};
@@ -200,7 +230,7 @@
   function devicesHtml() {
     const d = st.devices;
     const ds = deviceStats();
-    const wait = Number(st.wifi?.refresh_wait_s || 0);
+    const wait = waitLeft();
     const canRefresh = Boolean(st.wifi?.online) && wait <= 0 && !st.refreshing;
     const head = `
       <div class="wf-head">
@@ -226,27 +256,68 @@
     const used = Number(w.changes_today || 0);
     const left = Math.max(0, Number(w.change_limit || 3) - used);
     const same = !w.ssid_5 || w.ssid_5 === w.ssid_24;
-    const blocked = !w.can_change;
-    return `
+    const head = `
       <div class="wf-head">
         <div><h2>Change Wi-Fi name or password</h2><p class="section-sub">Applied directly to your modem — works even when you're on mobile data.</p></div>
         <span class="wf-limit ${left ? '' : 'is-out'}">${left} of ${Number(w.change_limit || 3)} changes left today</span>
-      </div>
-      ${blocked ? `<div class="wf-note wf-warn">${esc(REASONS[w.reason] || 'Online Wi-Fi changes are not available for this account right now.')}</div>` : ''}
-      <form id="wfForm" class="wf-form" novalidate ${blocked ? 'data-blocked="1"' : ''}>
+      </div>`;
+    // Accounts that can't change online (disconnected, daily limit, unsupported modem…) only see the reason.
+    if (!w.can_change && !CONNECT_CLEARS.has(w.reason)) {
+      return `${head}<div class="wf-note wf-warn">${esc(REASONS[w.reason] || 'Online Wi-Fi changes are not available for this account right now.')}</div>`;
+    }
+    const at = connectedAt();
+    if (!w.can_change || !at) return head + connectHtml(w);
+    return `${head}
+      <div class="wf-connected" role="status"><span class="wf-live"></span><div><b>Connected to your modem</b><small>${w.router_model ? `${esc(w.router_model)} · ` : ''}Wi-Fi settings loaded ${esc(ago(at))}</small></div></div>
+      <form id="wfForm" class="wf-form" novalidate>
         <div class="wf-grid">
-          <div class="field"><label for="wfSsid24">Wi-Fi name${same ? '' : ' (2.4GHz)'}</label><input id="wfSsid24" maxlength="32" autocomplete="off" spellcheck="false" value="${esc(w.ssid_24 || '')}" placeholder="e.g. Reyes Family WiFi" ${blocked ? 'disabled' : ''}></div>
-          <div class="field"><label for="wfPw24">New password${same ? '' : ' (2.4GHz)'}</label><div class="wf-pw"><input id="wfPw24" type="password" maxlength="63" autocomplete="new-password" spellcheck="false" placeholder="Leave blank to keep current" ${blocked ? 'disabled' : ''}><button type="button" class="wf-mini" data-reveal="wfPw24">Show</button></div></div>
+          <div class="field"><label for="wfSsid24">Wi-Fi name${same ? '' : ' (2.4GHz)'}</label><input id="wfSsid24" maxlength="32" autocomplete="off" spellcheck="false" value="${esc(w.ssid_24 || '')}" placeholder="e.g. Reyes Family WiFi"></div>
+          <div class="field"><label for="wfPw24">New password${same ? '' : ' (2.4GHz)'}</label><div class="wf-pw"><input id="wfPw24" type="password" maxlength="63" autocomplete="new-password" spellcheck="false" placeholder="Leave blank to keep current"><button type="button" class="wf-mini" data-reveal="wfPw24">Show</button></div></div>
         </div>
-        <label class="wf-check"><input id="wfSame" type="checkbox" ${same ? 'checked' : ''} ${blocked ? 'disabled' : ''}><span>Use the same name and password for 5GHz</span></label>
+        <label class="wf-check"><input id="wfSame" type="checkbox" ${same ? 'checked' : ''}><span>Use the same name and password for 5GHz</span></label>
         <div class="wf-grid wf-five" ${same ? 'hidden' : ''}>
-          <div class="field"><label for="wfSsid5">Wi-Fi name (5GHz)</label><input id="wfSsid5" maxlength="32" autocomplete="off" spellcheck="false" value="${esc(w.ssid_5 || '')}" ${blocked ? 'disabled' : ''}></div>
-          <div class="field"><label for="wfPw5">New password (5GHz)</label><div class="wf-pw"><input id="wfPw5" type="password" maxlength="63" autocomplete="new-password" spellcheck="false" placeholder="Leave blank to keep current" ${blocked ? 'disabled' : ''}><button type="button" class="wf-mini" data-reveal="wfPw5">Show</button></div></div>
+          <div class="field"><label for="wfSsid5">Wi-Fi name (5GHz)</label><input id="wfSsid5" maxlength="32" autocomplete="off" spellcheck="false" value="${esc(w.ssid_5 || '')}"></div>
+          <div class="field"><label for="wfPw5">New password (5GHz)</label><div class="wf-pw"><input id="wfPw5" type="password" maxlength="63" autocomplete="new-password" spellcheck="false" placeholder="Leave blank to keep current"><button type="button" class="wf-mini" data-reveal="wfPw5">Show</button></div></div>
         </div>
-        <p class="wf-hint">Name: up to 32 letters, numbers or symbols. Password: 8–63 characters. Your devices will disconnect for a moment and must reconnect${''} — with the new password if you change it.</p>
+        <p class="wf-hint">Name: up to 32 letters, numbers or symbols. Password: 8–63 characters. Your devices will disconnect for a moment and must reconnect — with the new password if you change it.</p>
         <div id="wfMsg" class="notice" role="status"></div>
-        <button id="wfSave" type="submit" class="btn primary wf-save" ${blocked ? 'disabled' : ''}>Save Wi-Fi changes</button>
+        <button id="wfSave" type="submit" class="btn primary wf-save">Save Wi-Fi changes</button>
       </form>`;
+  }
+
+  function stepsHtml() {
+    const s = (Date.now() - st.connStarted) / 1000;
+    const cur = STEPS.reduce((n, step, i) => (s >= step[0] ? i : n), 0);
+    return STEPS.map(([, label], i) => {
+      const cls = i < cur ? 'is-done' : i === cur ? 'is-on' : '';
+      const text = i === STEPS.length - 1 && i === cur && s > 45 ? 'Your modem is slow to answer — still working (up to 2 minutes)' : label;
+      return `<li class="${cls}"><i></i><span>${esc(text)}</span></li>`;
+    }).join('');
+  }
+
+  function connectHtml(w) {
+    const wait = waitLeft();
+    let label = `${ICON.link}<span>Connect to my modem</span>`;
+    let disabled = false;
+    if (st.connecting) { label = '<span class="wf-spin"></span><span>Connecting…</span>'; disabled = true; }
+    else if (!w.online) disabled = true;
+    else if (wait > 0) { label = `<span>Try again in ${Math.ceil(wait / 60)} min</span>`; disabled = true; }
+    const note = !w.online && !st.connecting ? `<div class="wf-note wf-warn">${esc(REASONS.OFFLINE)}</div>`
+      : st.connErr && !st.connecting ? `<div class="notice show err">${esc(st.connErr)}</div>` : '';
+    return `
+      <div class="wf-connect" id="wfConnectBox">
+        <div class="wf-connect-row">
+          <span class="wf-connect-ico">${ICON.router}</span>
+          <div class="wf-connect-text">
+            <b>${st.connecting ? 'Connecting to your modem…' : 'Connect to your modem first'}</b>
+            <span>${st.connecting ? 'This usually takes about 30 seconds. Please keep this page open.'
+              : "We'll securely connect to your TechGeekPH modem and load your current Wi-Fi name. Then you can change your Wi-Fi name or password."}</span>
+          </div>
+        </div>
+        ${st.connecting ? `<ol class="wf-steps" id="wfSteps">${stepsHtml()}</ol>` : ''}
+        ${note}
+        <button type="button" id="wfConnect" class="btn primary wf-connect-btn" ${disabled ? 'disabled' : ''}>${label}</button>
+      </div>`;
   }
 
   function renderPane() {
@@ -260,6 +331,7 @@
     }
     const keepForm = p.querySelector('#wfForm') && st.saving;
     if (keepForm) return; // don't wipe the form while a change is running
+    const draft = takeDraft();
     const status = w.online ? '<span class="wf-status ok">Modem online</span>' : '<span class="wf-status bad">Modem offline</span>';
     p.innerHTML = `${heading}
       <section class="section wf-card">
@@ -275,9 +347,28 @@
           : !w.password_24 && !w.password_5 ? '<p class="wf-foot">Your modem keeps its Wi-Fi password hidden. Forgot it? Set a new one below.</p>' : ''}
         ${w.last_change_at ? `<p class="wf-foot">Last change from the portal: ${esc(when(w.last_change_at))}${w.last_change_status === 'FAILED' ? ' (not completed)' : ''}.</p>` : ''}
       </section>
-      <section class="section wf-card">${formHtml(w)}</section>
+      <section class="section wf-card" id="wfChange">${formHtml(w)}</section>
       <section class="section wf-card" id="wfDevices">${devicesHtml()}</section>`;
     bindPane(p);
+    putDraft(draft);
+  }
+
+  // What the client has typed survives the automatic reloads (every 5 minutes, on returning to the app).
+  const DRAFT_IDS = ['wfSsid24', 'wfPw24', 'wfSsid5', 'wfPw5'];
+  function takeDraft() {
+    const form = $('wfForm');
+    if (!form || form.dataset.dirty !== '1') return null;
+    const d = { same: $('wfSame')?.checked };
+    DRAFT_IDS.forEach((id) => { d[id] = $(id)?.value ?? ''; });
+    return d;
+  }
+  function putDraft(d) {
+    const form = $('wfForm');
+    if (!d || !form) return;
+    DRAFT_IDS.forEach((id) => { if ($(id)) $(id).value = d[id]; });
+    const same = $('wfSame');
+    if (same && same.checked !== d.same) { same.checked = d.same; same.dispatchEvent(new Event('change')); }
+    form.dataset.dirty = '1';
   }
 
   function msg(text, kind = 'err') {
@@ -303,9 +394,14 @@
       p.querySelector('label[for="wfPw24"]').textContent = same.checked ? 'New password' : 'New password (2.4GHz)';
     });
     const form = $('wfForm');
-    if (form) form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+    if (form) {
+      form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+      form.addEventListener('input', () => { form.dataset.dirty = '1'; st.conn.touched = Date.now(); });
+    }
     const ref = p.querySelector('.wf-refresh');
-    if (ref) ref.addEventListener('click', refreshDevices);
+    if (ref) ref.addEventListener('click', () => connectModem('devices'));
+    const con = $('wfConnect');
+    if (con) con.addEventListener('click', () => connectModem('connect'));
   }
 
   const byteLen = (v) => new TextEncoder().encode(v).length;
@@ -357,7 +453,7 @@
   }
 
   async function submit() {
-    if (st.saving || $('wfForm')?.dataset.blocked) return;
+    if (st.saving || !$('wfForm')) return;
     msg('');
     const { body, error } = collect();
     if (error) return msg(error);
@@ -381,7 +477,9 @@
     try {
       const r = await agent({ action: 'change', ...body });
       st.saving = false;
-      await load(true);
+      if (form) form.dataset.dirty = ''; // show the modem's new settings, not what was typed
+      st.conn.touched = Date.now();
+      await loadFresh();
       msg(r.message || 'Wi-Fi updated.', 'ok');
     } catch (e) {
       st.saving = false;
@@ -392,26 +490,42 @@
     }
   }
 
-  async function refreshDevices() {
-    if (st.refreshing) return;
+  // "Connect to my modem" and "Refresh" in Connected devices are the same live read of the modem.
+  async function connectModem(source) {
+    if (st.refreshing || st.connecting) return;
+    const acct = st.account;
     st.refreshing = true;
+    st.connecting = true;
+    st.connErr = '';
+    st.connStarted = Date.now();
     renderPane();
+    const tick = setInterval(() => { const ol = $('wfSteps'); if (ol) ol.innerHTML = stepsHtml(); }, 1000);
+    let ok = false;
     let note = '';
     try {
       const r = await agent({ action: 'refresh' });
+      ok = true;
       note = r.message || 'Device list updated.';
     } catch (e) {
-      note = e.message || 'Unable to check your modem right now.';
-    } finally {
-      st.refreshing = false;
-      await load(true);
+      note = e.message || "We couldn't reach your modem just now. Please try again later.";
+    }
+    clearInterval(tick);
+    st.refreshing = false;
+    st.connecting = false;
+    if (ok) st.conn = { at: Date.now(), touched: 0, acct };
+    else st.connErr = note;
+    await loadFresh();
+    if (source === 'devices') {
       const box = $('wfDevices');
-      if (box && note) {
-        const p = document.createElement('div');
-        p.className = `notice show ${/updated/i.test(note) ? 'ok' : 'err'}`;
-        p.textContent = note;
-        box.querySelector('.wf-head')?.after(p);
+      if (box) {
+        const n = document.createElement('div');
+        n.className = `notice show ${ok ? 'ok' : 'err'}`;
+        n.textContent = note;
+        box.querySelector('.wf-head')?.after(n);
       }
+    } else if (ok && $('wfForm')) {
+      msg('Connected. Your current Wi-Fi settings are loaded — type a new Wi-Fi name or password below.', 'ok');
+      $('wfSsid24')?.focus({ preventScroll: true });
     }
   }
 
@@ -436,6 +550,12 @@
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
     setInterval(() => { if (!document.hidden && !st.saving) load(true); }, 5 * 60 * 1000);
+    // Keep the "Try again in N min" countdown and the connected state current.
+    setInterval(() => {
+      if (document.hidden || st.saving || st.connecting || !st.wifi) return;
+      const showsConnect = Boolean($('wfConnect'));
+      if ((showsConnect && waitLeft() >= 0) || (!showsConnect && $('wfForm') && !connectedAt())) renderPane();
+    }, 20000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();

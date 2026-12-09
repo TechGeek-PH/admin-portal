@@ -36,7 +36,7 @@
     { id: 'pay', label: 'Pay Bill', href: '/payment', c: 'blue' },
     { id: 'wifi', label: 'My Wi-Fi', pane: 'wifiPane', c: 'teal' },
     { id: 'devices', label: 'Devices', pane: 'wifiPane', target: '#wfDevices', c: 'indigo' },
-    { id: 'key', label: 'Wi-Fi Password', pane: 'wifiPane', target: '#wfForm', focus: '#wfPw24', c: 'amber' },
+    { id: 'key', label: 'Wi-Fi Password', pane: 'wifiPane', target: '#wfChange', focus: '#wfPw24, #wfConnect', c: 'amber' },
     { id: 'chat', label: 'Chat Support', pane: 'chatPane', c: 'green' },
     { id: 'bill', label: 'Billing', pane: 'billingPane', c: 'sky' },
     { id: 'receipt', label: 'Payments', pane: 'billingPane', target: '#paymentRows', c: 'emerald' },

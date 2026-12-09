@@ -191,6 +191,33 @@ body{font-size:15px;line-height:1.45;color:var(--ink)}
 .wf-confirm-card ul{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--ink2)}
 .wf-confirm-card p{margin:12px 0 0;font-size:13px;color:var(--m);line-height:1.5}
 .wf-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+/* connect-to-modem step before changing Wi-Fi */
+.wf-connect{display:grid;gap:14px;margin-top:14px;padding:16px;border:1px solid #d3e4f1;border-radius:14px;background:linear-gradient(135deg,#f5f9fd,#edf5fb)}
+.wf-connect-row{display:flex;align-items:center;gap:14px}
+.wf-connect-ico{flex:0 0 auto;width:50px;height:50px;border-radius:14px;background:#fff;border:1px solid #d3e4f1;color:var(--b);display:grid;place-items:center;box-shadow:0 2px 6px rgba(11,95,147,.08)}
+.wf-connect-ico svg,.wf-connect-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wf-connect-ico svg{width:27px;height:27px}
+.wf-connect-text{flex:1;min-width:0}
+.wf-connect-text b{display:block;font-size:15.5px;color:var(--ink)}
+.wf-connect-text span{display:block;margin-top:3px;font-size:13px;color:var(--m);line-height:1.5}
+.wf-connect-btn{width:100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px}
+.wf-connect-btn svg{width:19px;height:19px}
+.wf-connect .notice,.wf-connect .wf-note{margin:0}
+.wf-spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:wfspin .8s linear infinite;box-sizing:border-box}
+@keyframes wfspin{to{transform:rotate(360deg)}}
+.wf-steps{list-style:none;margin:0;padding:12px 14px;display:grid;gap:9px;background:#fff;border:1px solid var(--line2);border-radius:12px}
+.wf-steps li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#8a99a9}
+.wf-steps li i{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:2px solid #cfdbe5;box-sizing:border-box;position:relative}
+.wf-steps li.is-on{color:var(--ink);font-weight:650}
+.wf-steps li.is-on i{border-color:var(--b);border-right-color:transparent;animation:wfspin .8s linear infinite}
+.wf-steps li.is-done{color:var(--ok)}
+.wf-steps li.is-done i{border:0;background:var(--ok)}
+.wf-steps li.is-done i:after{content:"";position:absolute;left:6.5px;top:3.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wf-connected{display:flex;align-items:center;gap:11px;margin:14px 0 4px;padding:11px 14px;border-radius:12px;background:#ebf7f1;border:1px solid #c9eadb}
+.wf-live{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(17,132,92,.16)}
+.wf-connected b{display:block;font-size:14px;color:#0c5f42}
+.wf-connected small{display:block;font-size:12.5px;color:#3d7a61;margin-top:1px}
+@media(prefers-reduced-motion:reduce){.wf-spin,.wf-steps li.is-on i{animation:none}}
 
 /* ---------- bottom tab bar (phone / app) ---------- */
 .tg-tabbar{display:none}
@@ -241,6 +268,9 @@ body{font-size:15px;line-height:1.45;color:var(--ink)}
   .wf-grid{grid-template-columns:1fr}
   .wf-head{flex-direction:column}
   .wf-refresh{align-self:flex-start}
+  .wf-connect{padding:14px}
+  .wf-connect-row{align-items:flex-start}
+  .wf-connect-ico{width:44px;height:44px;border-radius:12px}
   .pane-heading h1{font-size:20px}
 }
 
