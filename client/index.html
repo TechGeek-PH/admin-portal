@@ -344,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/supabase-config.js?v=20260904-drawer1"></script>
-<script src="app.js?v=20261209-updatecheck2"></script>
+<script src="app.js?v=20261209-nativeupdate1"></script>
 <script src="chat-center.js?v=20260904-drawer1"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-wifi3"></script>
@@ -411,7 +411,7 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
       // Use the native updater when supported; the fixed manifest is selected by Android, not this page.
       if(typeof window.TechGeekUpdate?.postMessage==='function'){
         window.TechGeekUpdate.postMessage('check');
-        updateStatus.textContent='Checking in the Android app updater…';
+        updateStatus.textContent='Check requested. Follow the Android update prompt, if available.';
         return;
       }
       // The signed 3.1.2 pilot is offered only to the server-verified test account.
