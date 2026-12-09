@@ -41,13 +41,13 @@
 <fieldset id="gcashReceiverChoices"><legend id="receiverLegend">Select a receiving account</legend><p class="muted">Choose the account you will transfer to. Submit your receipt for that same account.</p><div id="gcashReceiverOptions" class="receiver-options"></div></fieldset>
 <div id="gcashReceiverDetail" class="hidden">
 <div style="background:white;border:1px solid #dbe4ee;border-radius:12px;padding:14px;display:grid;justify-items:center;gap:8px"><img id="gcashQr" alt="Payment QR code" width="308" height="308" style="width:min(100%,308px);height:auto;image-rendering:pixelated"><b id="gcashRecipient"></b><small>Verify the recipient in your payment app before sending.</small><a id="gcashSave" download="TechGeekPH-GCash-QR.png" class="btn secondary" style="display:grid;place-items:center;text-decoration:none">Save QR Code</a></div>
-<ol style="font-size:.82rem;line-height:1.65;padding-left:20px"><li>Scan or import the QR using a supported wallet or banking app.</li><li>Send your payment; transfer fees charged by your provider may apply.</li><li>Upload the successful transaction receipt below.</li></ol>
+<ol style="font-size:.82rem;line-height:1.65;padding-left:20px"><li>Scan or import the QR using a supported wallet or banking app.</li><li>Send your payment; transfer fees charged by your provider may apply.</li><li>Upload the receipt below. We fill in the reference number, amount and date for you; just check them.</li></ol>
 <form id="gcashForm" style="display:grid;gap:8px">
+<label for="gcashProof">Payment screenshot</label><input id="gcashProof" type="file" accept="image/*" required>
+<p class="muted" style="margin:0 0 6px">Upload the receipt from your payment app. Do not include your MPIN, OTP or unrelated sensitive information.</p>
+<label for="gcashRef">Transaction reference number</label><input id="gcashRef" type="text" pattern="[A-Za-z0-9]{8,24}" title="8 to 24 letters or numbers, no spaces" minlength="8" maxlength="24" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 <label for="gcashAmount">Actual amount sent (PHP)</label><input id="gcashAmount" type="number" min=".01" step=".01" inputmode="decimal" required>
 <label for="gcashDate">Payment date</label><input id="gcashDate" type="date" required>
-<label for="gcashRef">Transaction reference number</label><input id="gcashRef" type="text" pattern="[0-9]{8,24}" inputmode="numeric" minlength="8" maxlength="24" required autocomplete="off">
-<label for="gcashProof">Payment screenshot</label><input id="gcashProof" type="file" accept="image/*" required>
-<p class="muted">JPG, PNG or WebP, maximum 5 MB. Do not include your MPIN, OTP or unrelated sensitive information.</p>
 <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400"><input id="gcashConfirm" type="checkbox" required style="width:auto"> I confirm the selected receiving account and details match my completed transaction, and agree to authorized staff reviewing this payment proof.</label>
 <button id="gcashSubmit" type="submit" class="btn primary">Submit Payment for Verification</button></form></div></div>
 <div id="gcashMessage" class="notice" role="status" aria-live="polite"></div>
@@ -57,6 +57,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/supabase-config.js"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/receipt-reader.js?v=20261209-ocr2"></script>
 <script>
 (()=>{'use strict';
 const TOKEN_KEY='tg_client_portal_token',db=window.TechGeekSupabase,$=id=>document.getElementById(id);let portal=null,pollTimer=null;
@@ -187,7 +188,7 @@ $('gcashForm').addEventListener('submit',async e=>{
  if(file.size>5*1024*1024){directMsg('Please upload a valid screenshot up to 5 MB.','err');return;}
  directBusy=true;syncMethodUI();$('gcashReceiverChoices').disabled=true;$('gcashSubmit').disabled=true;$('gcashSubmit').textContent='Submitting proof…';
  try{const fd=new FormData();fd.set('action','submit');fd.set('receiving_account_id',receiver.id);fd.set('token',localStorage.getItem(TOKEN_KEY)||'');fd.set('billing_id',portal.current_bill.billing_id);fd.set('amount',$('gcashAmount').value);fd.set('payment_date',$('gcashDate').value);fd.set('reference',$('gcashRef').value.trim());fd.set('proof',file);
- const result=await directCall(fd);directMsg(result.message||'Proof submitted. Do not pay again.');$('gcashProof').value='';$('gcashRef').value='';$('gcashConfirm').checked=false;await refreshDirect();
+ const result=await directCall(fd);directMsg(result.message||'Proof submitted. Do not pay again.');$('gcashProof').value='';$('gcashRef').value='';window.tgReceipt&&window.tgReceipt.reset();$('gcashConfirm').checked=false;await refreshDirect();
  }catch(e){directMsg(e.message,'err');await refreshDirect()}finally{directBusy=false;syncMethodUI();$('gcashReceiverChoices').disabled=false;for(const radio of $('gcashReceiverOptions').querySelectorAll('input'))radio.disabled=false;$('gcashSubmit').disabled=false;$('gcashSubmit').textContent='Submit Payment for Verification';}
 });
 $('gcashRefresh').addEventListener('click',async()=>{const result=await rpc('client_portal_get_data',{p_token:localStorage.getItem(TOKEN_KEY)}).catch(()=>null);if(result?.ok){portal=result;renderBill();}await refreshDirect();});
