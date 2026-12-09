@@ -138,6 +138,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .drawer-update-btn svg{flex:0 0 20px;width:20px;height:20px}
 .drawer-update-btn:focus-visible{outline:2px solid #075786;outline-offset:2px}
 .drawer-update-status{margin:4px 12px;color:var(--m);font-size:12px}
+.drawer-update-actions{padding:4px 0;max-height:180px;overflow:auto}
+.drawer-update-actions[hidden]{display:none!important}
+.drawer-update-actions .drawer-update-btn{margin-top:6px}
 .drawer-foot{padding:13px 17px 17px;border-top:1px solid var(--line);color:var(--m);font-size:.57rem;line-height:1.5;background:#fbfcfd}
 body.drawer-open{overflow:hidden}
 
@@ -230,6 +233,7 @@ body.drawer-open{overflow:hidden}
         <span>Check for Latest Updates</span>
       </button>
       <p id="drawerUpdateStatus" class="drawer-update-status" role="status" hidden></p>
+      <div id="drawerUpdateActions" class="drawer-update-actions" hidden></div>
     </div>
     <div class="drawer-foot">TechGeekPH Solutions &amp; Services Inc.<br>Sta. Ana Branch · Taytay, Rizal</div>
   </aside>
@@ -340,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/supabase-config.js?v=20260904-drawer1"></script>
-<script src="app.js?v=20261209-updatecheck1"></script>
+<script src="app.js?v=20261209-updatecheck2"></script>
 <script src="chat-center.js?v=20260904-drawer1"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-wifi3"></script>
@@ -386,19 +390,40 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
   function syncIdentity(){if(drawerName&&topName)drawerName.textContent=topName.textContent||'Client';if(drawerAccount&&topAccount)drawerAccount.textContent=topAccount.textContent||'Account'}
   fab.addEventListener('click',openDrawer);backdrop.addEventListener('click',closeDrawer);if(closeBtn)closeBtn.addEventListener('click',closeDrawer);
   document.addEventListener('click',e=>{const item=e.target.closest&&e.target.closest('.nav button[data-pane]');if(item){if(pageLabel)pageLabel.textContent=pageNames[item.dataset.pane]||'Client Portal';setTimeout(closeDrawer,60)}});
-  document.getElementById('drawerUpdateBtn')?.addEventListener('click',()=>{
-    const status=document.getElementById('drawerUpdateStatus');
-    const accountButton=drawer.querySelector('.nav button[data-pane="accountPane"]');
-    const panel=document.getElementById('pilotUpdatePanel');
-    const check=panel?.querySelector('button.btn.primary');
-    if(!accountButton||!check){if(status){status.hidden=false;status.textContent='Update check is not ready. Refresh the portal and try again.'}return;}
-    if(status){status.hidden=true;status.textContent='';}
-    accountButton.click();
-    closeDrawer();
-    check.click();
-    panel.scrollIntoView({block:'start',behavior:'auto'});
-    check.focus({preventScroll:true});
-  });
+  const updateBtn=document.getElementById('drawerUpdateBtn'),updateStatus=document.getElementById('drawerUpdateStatus'),updateActions=document.getElementById('drawerUpdateActions');
+  const pilotVersion='3.1.2',pilotVersionCode=3001002,pilotApk='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.2.apk';
+  let updateGeneration=0;
+  function resetDrawerUpdate(){updateGeneration++;if(updateStatus){updateStatus.hidden=true;updateStatus.textContent=''}if(updateActions){updateActions.replaceChildren();updateActions.hidden=true}if(updateBtn)updateBtn.disabled=false}
+  async function checkDrawerUpdate(){
+    resetDrawerUpdate();const generation=updateGeneration;
+    updateBtn.disabled=true;updateStatus.hidden=false;updateStatus.textContent='Checking for updates…';
+    let timeout;
+    try{
+      const token=localStorage.getItem('tg_client_portal_token'),db=window.TechGeekSupabase;
+      if(!token||!db)throw Error('SESSION_NOT_READY');
+      const result=await Promise.race([db.rpc('client_portal_get_data',{p_token:token}),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('TIMEOUT')),12000)})]);
+      if(generation!==updateGeneration||localStorage.getItem('tg_client_portal_token')!==token)return;
+      if(result.error||!result.data?.ok)throw Error('SESSION_NOT_READY');
+      const account=String(result.data.client?.account_no||'').trim().toUpperCase();
+      if(!account)throw Error('ACCOUNT_NOT_READY');
+      const visibleAccount=String(topAccount?.textContent||'').trim().toUpperCase();
+      if(visibleAccount!==account)throw Error('ACCOUNT_NOT_READY');
+      // The signed 3.1.2 pilot is offered only to the server-verified test account.
+      if(account!=='SATR0265'){updateStatus.textContent='No pilot update available for this account.';return;}
+      const version=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);
+      const code=version?Number(version[1])*1000000+Number(version[2])*1000+Number(version[3]):null;
+      if(code!==null&&code>=pilotVersionCode){updateStatus.textContent='Your app is up to date for this pilot (v'+version.slice(1).join('.')+').';return;}
+      updateStatus.textContent=(version?'Current: v'+version.slice(1).join('.')+' · ':'App version not detected · ')+'Update available: v'+pilotVersion+' — SOA PDF fix.';
+      const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=pilotApk;input.setAttribute('aria-label','APK update link');input.style.cssText='width:100%;min-width:0;font-size:12px;padding:8px;box-sizing:border-box';
+      const copy=document.createElement('button');copy.type='button';copy.className='drawer-update-btn';copy.textContent='Copy update link';
+      const note=document.createElement('p');note.className='drawer-update-status';note.textContent='Open the link in Chrome, download the APK and choose Update. Do not uninstall.';
+      copy.onclick=async()=>{if(generation!==updateGeneration)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pilotApk);else{input.select();if(!document.execCommand('copy'))throw Error('COPY_UNAVAILABLE')}note.textContent='Link copied. Paste it in Chrome.'}catch(_){input.focus();input.select();note.textContent='Select and copy the link, then paste it in Chrome.'}};
+      updateActions.append(input,copy,note);updateActions.hidden=false;
+    }catch(e){if(generation===updateGeneration)updateStatus.textContent='Unable to verify the update. Check your internet connection and try again.'}
+    finally{clearTimeout(timeout);if(generation===updateGeneration)updateBtn.disabled=false;}
+  }
+  updateBtn?.addEventListener('click',checkDrawerUpdate);
+  if(topAccount)new MutationObserver(resetDrawerUpdate).observe(topAccount,{childList:true,subtree:true,characterData:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
   if(topName)new MutationObserver(syncIdentity).observe(topName,{childList:true,subtree:true});
   if(topAccount)new MutationObserver(syncIdentity).observe(topAccount,{childList:true,subtree:true});
