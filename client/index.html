@@ -344,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/supabase-config.js?v=20260904-drawer1"></script>
-<script src="app.js?v=20261209-nativeupdate1"></script>
+<script src="app.js?v=20261209-pilot313"></script>
 <script src="chat-center.js?v=20260904-drawer1"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/wifi.js?v=20261209-wifi3"></script>
@@ -391,7 +391,7 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
   fab.addEventListener('click',openDrawer);backdrop.addEventListener('click',closeDrawer);if(closeBtn)closeBtn.addEventListener('click',closeDrawer);
   document.addEventListener('click',e=>{const item=e.target.closest&&e.target.closest('.nav button[data-pane]');if(item){if(pageLabel)pageLabel.textContent=pageNames[item.dataset.pane]||'Client Portal';setTimeout(closeDrawer,60)}});
   const updateBtn=document.getElementById('drawerUpdateBtn'),updateStatus=document.getElementById('drawerUpdateStatus'),updateActions=document.getElementById('drawerUpdateActions');
-  const pilotVersion='3.1.2',pilotVersionCode=3001002,pilotApk='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.2.apk';
+  const pilotVersion='3.1.3',pilotVersionCode=3001003,pilotApk='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.3.apk';
   let updateGeneration=0;
   function resetDrawerUpdate(){updateGeneration++;if(updateStatus){updateStatus.hidden=true;updateStatus.textContent=''}if(updateActions){updateActions.replaceChildren();updateActions.hidden=true}if(updateBtn)updateBtn.disabled=false}
   async function checkDrawerUpdate(){
@@ -419,7 +419,7 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
       const version=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);
       const code=version?Number(version[1])*1000000+Number(version[2])*1000+Number(version[3]):null;
       if(code!==null&&code>=pilotVersionCode){updateStatus.textContent='Your app is up to date for this pilot (v'+version.slice(1).join('.')+').';return;}
-      updateStatus.textContent='Update available: v'+pilotVersion+' — SOA PDF fix.';
+      updateStatus.textContent='Update available: v'+pilotVersion+' — New logo, SOA PDF fix and native updater.';
       const download=document.createElement('a');download.href=pilotApk;download.download='TechGeekPH-Client-v'+pilotVersion+'.apk';download.className='drawer-update-btn';download.textContent='Download Update';download.style.cssText='justify-content:center;text-decoration:none;box-sizing:border-box';
       const note=document.createElement('p');note.className='drawer-update-status';note.textContent='This older app needs a one-time APK update. If the download does not start, open the client portal in your browser. Install over the existing app; do not uninstall.';
       updateActions.append(download,note);updateActions.hidden=false;
