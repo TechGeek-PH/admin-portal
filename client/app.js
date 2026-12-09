@@ -10,8 +10,8 @@ function clearNotice(id){const n=$(id);if(!n)return;n.className='notice';n.textC
 async function rpc(name,args){if(!db)throw new Error('Portal connection is not ready.');const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 function setupConnectionPanel(){const sec=[...document.querySelectorAll('#homePane .section')].find(s=>s.querySelector('h2')?.textContent.trim()==='Connection Status');if(!sec)return;sec.innerHTML=`<h2>Connection Status</h2><p class="muted">Live status based on your account profile and connection.</p><div class="rows"><div class="row"><div><b>Account Status</b><small>Current account profile status</small></div><div id="connAccountStatus" class="status">—</div></div><div class="row"><div><b>Connection Health</b><small id="pingDetail">Live MikroTik PPPoE ping</small></div><div id="pingStatus" class="status">—</div></div><div class="row"><div><b>Online Duration</b><small>Continuous connection since last reconnected</small></div><div id="onlineDuration" class="status">—</div></div><div class="row"><div><b>Last Checked</b><small>Most recent network status update</small></div><div id="lastChecked" class="status">—</div></div></div><div class="muted" style="margin-top:10px;padding:9px 10px;border-radius:10px;background:#f4f8fc"><b style="color:#16865e">● GOOD</b> &nbsp; <b style="color:#b86c00">● FAIR</b> &nbsp; <b style="color:#b86c00">● HIGH LATENCY</b> &nbsp; <b style="color:#b42345">● POOR / NO CONNECTION</b></div>`}
 // Manual app update check; keep the pilot release restricted to the selected authenticated account.
-const pilotApkUrl='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.2.apk';
-const pilotVersion='3.1.2';
+const pilotApkUrl='https://techgeek-ph.github.io/Payment-Center-V1.0/client-app-download/TechGeekPH-Client-v3.1.3.apk';
+const pilotVersion='3.1.3';
 function removePilotUpdate(){ $('pilotUpdatePanel')?.remove(); }
 function appVersion(){const v=navigator.userAgent.match(/TechGeekPHClient\/(\d+)\.(\d+)\.(\d+)/i);return v?{name:v.slice(1).join('.'),code:Number(v[1])*1000000+Number(v[2])*1000+Number(v[3])}:null}
 function showPilotUpdate(){
@@ -36,8 +36,8 @@ function showPilotUpdate(){
    if(typeof window.TechGeekUpdate?.postMessage==='function'){window.TechGeekUpdate.postMessage('check');status.textContent='Check requested. Follow the Android update prompt, if available.';return;}
    if(digest!=='2d43e01ca0723b4f59411f92c3d3d08c0203b1bd1dcc14fe20d8e0ff3239195d'){status.textContent='No pilot update available for this account.';return}
    const version=appVersion();
-   if(version&&version.code>=3001002){status.textContent='Your app is up to date for this pilot.';return}
-   status.textContent='Version '+pilotVersion+' available — SOA PDF download, open and share fix.'+(version?'':' Installed app version could not be detected.');
+   if(version&&version.code>=3001003){status.textContent='Your app is up to date for this pilot.';return}
+   status.textContent='Version '+pilotVersion+' available — New TechGeekPH logo, SOA PDF fix and native updater.'+(version?'':' Installed app version could not be detected.');
    const download=document.createElement('a');download.href=pilotApkUrl;download.download='TechGeekPH-Client-v'+pilotVersion+'.apk';download.className='btn primary';download.textContent='Download Update';download.style.cssText='display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box';
    const note=document.createElement('p');note.className='section-sub';note.textContent='This older app needs a one-time APK update. If the download does not start, open the client portal in your browser. Install over the existing app; do not uninstall.';
    actions.append(download,note);
