@@ -423,7 +423,8 @@ let tries=0;const t=setInterval(()=>{tries++;if(localStorage.getItem(TOKEN_KEY))
     finally{clearTimeout(timeout);if(generation===updateGeneration)updateBtn.disabled=false;}
   }
   updateBtn?.addEventListener('click',checkDrawerUpdate);
-  if(topAccount)new MutationObserver(resetDrawerUpdate).observe(topAccount,{childList:true,subtree:true,characterData:true});
+  let lastUpdateAccount=String(topAccount?.textContent||'').trim().toUpperCase();
+  if(topAccount)new MutationObserver(()=>{const current=String(topAccount.textContent||'').trim().toUpperCase();if(current!==lastUpdateAccount){lastUpdateAccount=current;resetDrawerUpdate()}}).observe(topAccount,{childList:true,subtree:true,characterData:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
   if(topName)new MutationObserver(syncIdentity).observe(topName,{childList:true,subtree:true});
   if(topAccount)new MutationObserver(syncIdentity).observe(topAccount,{childList:true,subtree:true});
