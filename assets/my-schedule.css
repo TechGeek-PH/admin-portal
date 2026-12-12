@@ -1,0 +1,34 @@
+#my-schedule {
+  background: white;
+  color: #162c44;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #dbe4ee;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(11,55,94,.045);
+}
+#my-schedule .ms-heading { display: flex; align-items: center; justify-content: space-between; }
+#my-schedule h2 { font-size: 1rem; margin: 0; }
+#my-schedule button {
+  min-height: 32px; width: auto; padding: 5px 10px; border-radius: 9px;
+  border: 1px solid #cfe4f3; background: #edf7ff; color: #064f83;
+  font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer;
+}
+#my-schedule button:disabled { opacity: .55; }
+#my-schedule p { margin: 2px 0 0; font-size: .8rem; font-weight: 600; color: #425970; }
+#my-schedule ul { padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; }
+#my-schedule li {
+  list-style: none; text-align: center; background: #f0f4f8; color: #52667c;
+  display: grid; gap: 4px; padding: 9px 1px; border-radius: 9px; font-size: .72rem; font-weight: 600;
+}
+#my-schedule strong { font-size: .8rem; font-weight: 800; }
+#my-schedule [data-duty="Work"] { background: #a3edbf; color: #094629; }
+#my-schedule [data-duty="Rest"] { background: #ffbb78; color: #612708; }
+#my-schedule [data-duty="Reliever"] { background: #ffec70; color: #564301; }
+#my-schedule [aria-current="date"] { outline: 2px solid #064f83; outline-offset: 1px; }
+@media(max-width: 600px) {
+  #my-schedule { padding: 12px; }
+  #my-schedule ul { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #my-schedule strong { font-size: .74rem; }
+}
+@media(max-width: 350px) { #my-schedule ul { grid-template-columns: repeat(3,minmax(0,1fr)); } }
