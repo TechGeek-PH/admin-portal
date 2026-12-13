@@ -46,7 +46,7 @@
 <label for="gcashProof">Payment screenshot</label><input id="gcashProof" type="file" accept="image/*" required>
 <p class="muted" style="margin:0 0 6px">Upload the receipt from your payment app. Do not include your MPIN, OTP or unrelated sensitive information.</p>
 <label for="gcashRef">Transaction reference number</label><input id="gcashRef" type="text" pattern="[A-Za-z0-9]{8,24}" title="8 to 24 letters or numbers, no spaces" minlength="8" maxlength="24" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-<label for="gcashAmount">Actual amount sent (PHP)</label><input id="gcashAmount" type="number" min=".01" step=".01" inputmode="decimal" required>
+<label for="gcashAmount">Actual amount sent (PHP)</label><input id="gcashAmount" type="number" min=".01" step=".01" inputmode="decimal" placeholder="Amount on your receipt" autocomplete="off" required>
 <label for="gcashDate">Payment date</label><input id="gcashDate" type="date" required>
 <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400"><input id="gcashConfirm" type="checkbox" required style="width:auto"> I confirm the selected receiving account and details match my completed transaction, and agree to authorized staff reviewing this payment proof.</label>
 <button id="gcashSubmit" type="submit" class="btn primary">Submit Payment for Verification</button></form></div></div>
@@ -57,7 +57,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/supabase-config.js"></script>
 <script src="https://techgeek-ph.github.io/admin-portal/client/image-prep.js?v=20261209-img2"></script>
-<script src="https://techgeek-ph.github.io/admin-portal/client/receipt-reader.js?v=20261209-ocr2"></script>
+<script src="https://techgeek-ph.github.io/admin-portal/client/receipt-reader.js?v=20261213-amount1"></script>
 <script>
 (()=>{'use strict';
 const TOKEN_KEY='tg_client_portal_token',db=window.TechGeekSupabase,$=id=>document.getElementById(id);let portal=null,pollTimer=null;
@@ -159,7 +159,7 @@ async function refreshDirect(){
    renderReceiverOptions();
    $('gcashAmount').max=String(balance);
    $('gcashDate').max=datePH();
-   if(!directInitial||Number($('gcashAmount').value)>balance){$('gcashAmount').value=balance.toFixed(2);$('gcashDate').value=datePH();directInitial=true;}
+   if(!directInitial){$('gcashDate').value=datePH();directInitial=true;}
   }else{selectedReceiverId='';$('gcashReceiverOptions').replaceChildren();renderReceiverDetail();}
   const rows=Array.isArray(result.requests)?result.requests:[];
   $('gcashHistory').classList.toggle('hidden',rows.length===0);
@@ -188,7 +188,7 @@ $('gcashForm').addEventListener('submit',async e=>{
  if(file.size>5*1024*1024){directMsg('Please upload a valid screenshot up to 5 MB.','err');return;}
  directBusy=true;syncMethodUI();$('gcashReceiverChoices').disabled=true;$('gcashSubmit').disabled=true;$('gcashSubmit').textContent='Submitting proof…';
  try{const fd=new FormData();fd.set('action','submit');fd.set('receiving_account_id',receiver.id);fd.set('token',localStorage.getItem(TOKEN_KEY)||'');fd.set('billing_id',portal.current_bill.billing_id);fd.set('amount',$('gcashAmount').value);fd.set('payment_date',$('gcashDate').value);fd.set('reference',$('gcashRef').value.trim());fd.set('proof',file);
- const result=await directCall(fd);directMsg(result.message||'Proof submitted. Do not pay again.');$('gcashProof').value='';$('gcashRef').value='';window.tgReceipt&&window.tgReceipt.reset();$('gcashConfirm').checked=false;await refreshDirect();
+ const result=await directCall(fd);directMsg(result.message||'Proof submitted. Do not pay again.');$('gcashProof').value='';$('gcashRef').value='';$('gcashAmount').value='';$('gcashDate').value=datePH();window.tgReceipt&&window.tgReceipt.reset();$('gcashConfirm').checked=false;await refreshDirect();
  }catch(e){directMsg(e.message,'err');await refreshDirect()}finally{directBusy=false;syncMethodUI();$('gcashReceiverChoices').disabled=false;for(const radio of $('gcashReceiverOptions').querySelectorAll('input'))radio.disabled=false;$('gcashSubmit').disabled=false;$('gcashSubmit').textContent='Submit Payment for Verification';}
 });
 $('gcashRefresh').addEventListener('click',async()=>{const result=await rpc('client_portal_get_data',{p_token:localStorage.getItem(TOKEN_KEY)}).catch(()=>null);if(result?.ok){portal=result;renderBill();}await refreshDirect();});

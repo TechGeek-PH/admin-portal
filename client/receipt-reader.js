@@ -24,16 +24,15 @@
     [/\btransaction\s*(?:id|no|number|#)\b\.?/i, 2],
     [/\b(?:trace|confirmation|approval)\s*(?:no|number|#|code)?\b\.?/i, 1]
   ];
+  // Prefer the transfer itself over a total that may include bank fees.
   var AMT_LABELS = [
-    [/\btotal\s*amount\b/i, 4],
-    [/\bamount\s*(?:sent|paid|transferred)\b/i, 4],
-    [/\b(?:you\s*(?:sent|paid)|total\s*paid)\b/i, 4],
-    [/\bamount\b/i, 3],
-    [/\btotal\b/i, 2]
+    [/\btotal(?:\s*amount)?(?:\s*(?:sent|paid|transferred))?\b/i, 2],
+    [/\b(?:amount\s*(?:sent|paid|transferred|received|to send)|(?:transfer|transaction|payment|sent|principal|net|received|send)\s*amount|(?:money|funds)\s*sent|you\s*(?:have\s*)?(?:sent|paid|transferred))\b/i, 5],
+    [/\b(?:amount|sent|paid|transferred)\b/i, 4]
   ];
-  var AMT_SKIP = /\b(?:fee|fees|charge|charges|balance|available|discount|cash\s*back|points|rebate|limit|remaining|wallet)\b/i;
-  var MONEY = /(\d{1,3}(?:[,.\s]\d{3})+|\d+)[.,](\d{2})(?!\d)/g;
-  var CURRENCY = /(?:₱|\bPHP\b|\bPhp\b|\bP(?=\s?\d))/;
+  var AMT_SKIP = /\b(?:fees?|charges?|balance|available|discount|cash\s*back|points|rebate|limit|remaining|wallet|due|debit(?:ed)?|savings|rewards?|tax|commission|interest|change)\b/i;
+  var NOT_MONEY = /\b(?:ref(?:erence)?|date|time|account|mobile|phone|transaction\s*(?:id|no|number))\b/i;
+  var CURRENCY = /(?:₱|\bPHP|\bP)(?=\s*\d)/i;
 
   function digitToken(t) {
     if (!/^[0-9OoIlSB|]+$/.test(t) || !/[0-9]/.test(t)) return '';
@@ -78,30 +77,67 @@
     return best ? best.ref : '';
   }
 
-  function moneyIn(line) {
-    var out = [], m;
-    MONEY.lastIndex = 0;
-    while ((m = MONEY.exec(line))) {
-      var v = Number(m[1].replace(/[,.\s]/g, '') + '.' + m[2]);
-      if (v > 0 && v < 1000000) out.push(v);
-    }
-    return out;
+  function receiptValue(line, labelled) {
+    // Match the entire value. A date, reference or two competing numbers
+    // must never be interpreted as a partial peso amount.
+    var s = line.trim().replace(/^[:=]\s*/, '').replace(/\s*PHP$/i, '');
+    if (!labelled && !CURRENCY.test(line)) return null;
+    s = s.replace(/^(?:₱|PHP|P)\s*/i, '').replace(/\s*([.,])\s*/g, '$1');
+    var m = /^(\d{1,3}(?:[, ]\d{3})+|\d{1,6})(?:[.,](\d{2}))?$/.exec(s);
+    if (!m) return null;
+    var v = Number(m[1].replace(/[, ]/g, '') + '.' + (m[2] || '00'));
+    return v > 0 && v < 1000000 ? v : null;
   }
 
-  function findAmount(lines) {
-    var best = null;
+  function findAmount(lines, reference) {
+    var best = 0, amount = null;
+    var hasDeductions = lines.some(function (s) { return /\b(?:fees?|charges?|tax)\b/i.test(s); });
+    function consider(v, rank) {
+      if (!v || rank < best) return;
+      if (rank > best) { best = rank; amount = v; }
+      else if (v !== amount) amount = null;
+    }
     lines.forEach(function (line, i) {
-      if (AMT_SKIP.test(line)) return;
-      var w = 0;
-      for (var k = 0; k < AMT_LABELS.length; k++) if (AMT_LABELS[k][0].test(line)) { w = AMT_LABELS[k][1]; break; }
-      var vals = moneyIn(line);
-      // The value can sit on the line below its label, or just above it ("₱2,098.00 / Amount sent").
-      if (w && !vals.length && lines[i + 1] && !AMT_SKIP.test(lines[i + 1])) vals = moneyIn(lines[i + 1]);
-      if (w && !vals.length && lines[i - 1] && !AMT_SKIP.test(lines[i - 1])) vals = moneyIn(lines[i - 1]);
-      if (!w && vals.length && CURRENCY.test(line)) w = 1;
-      if (w && vals.length && (!best || w > best.w)) best = { v: vals[0], w: w };
+      // Some OCR layouts put "Amount PHP 799.00 Service Fee PHP 15.00" together.
+      line = line.replace(/\s+(?:(?:service|transfer|transaction|processing|bank|convenience)\s+)?(?:fees?|charges?|balance|total)\b.*$/i, '');
+      if (AMT_SKIP.test(line) || NOT_MONEY.test(line)) return;
+      for (var k = 0; k < AMT_LABELS.length; k++) {
+        var match = AMT_LABELS[k][0].exec(line);
+        if (!match) continue;
+        var rank = AMT_LABELS[k][1];
+        if (rank === 2 && hasDeductions) return;
+        var rest = line.replace(match[0], '').trim()
+          .replace(/^\(PHP\)\s*/i, '').replace(/\s+to\s+.*$/i, '').trim();
+        var value = receiptValue(rest, true);
+        if (value) consider(value, rank);
+        else if (/^[:=]?\s*(?:₱|PHP|P)?$/i.test(rest)) {
+          // A fee/balance label may own the value directly above this label.
+          var offset = /^(?:₱|PHP|P)$/i.test(lines[i + 1]) ? 2 : 1;
+          var below = receiptValue(lines[i + offset] || '', true);
+          var above = AMT_SKIP.test(lines[i - 2] || '') || NOT_MONEY.test(lines[i - 2] || '') ? null : receiptValue(lines[i - 1] || '', true);
+          if (above && below && above !== below) {
+            if (AMT_SKIP.test(lines[i + offset + 1] || '')) consider(above, rank);
+            else { consider(above, rank); consider(below, rank); }
+          } else consider(below || above, rank);
+        }
+        return;
+      }
+      var prev = lines[i - 1] || '', next = lines[i + 1] || '';
+      var headline = /^(?:transfer|payment|transaction)\s+successful\b/i;
+      if ((!hasDeductions || headline.test(prev) || headline.test(next)) &&
+          !AMT_SKIP.test(prev) && !NOT_MONEY.test(prev)) {
+        consider(receiptValue(line, false), 1);
+      }
     });
-    return best ? best.v : null;
+    // A missing peso symbol can leave a single decimal value on its own.
+    // Require a receipt reference and no fee, balance or other money line.
+    if (!best && reference && !lines.some(function (s) { return AMT_SKIP.test(s); })) {
+      var prices = lines.filter(function (s) { return /\d[.,]\d{2}\b/.test(s); });
+      if (prices.length === 1 && /^\d[\d, ]*\.\d{2}$/.test(prices[0])) {
+        return receiptValue(prices[0], true);
+      }
+    }
+    return amount;
   }
 
   function isoDate(y, m, d) {
@@ -137,9 +173,10 @@
   function parse(text, today) {
     var lines = String(text || '').split(/\r?\n/).map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
     var flat = lines.join('\n');
+    var reference = findReference(lines, flat);
     return {
-      reference: findReference(lines, flat),
-      amount: findAmount(lines),
+      reference: reference,
+      amount: findAmount(lines, reference),
       date: findDate(flat, today || manilaToday())
     };
   }
@@ -224,7 +261,7 @@
     });
   }
 
-  // First pass keeps each label and value on one line; if the reference is missing,
+  // First pass keeps each label and value on one line; if the reference or amount is missing,
   // a second pass looks for scattered text, and the two results are combined.
   function read(file) {
     clearTimeout(idleTimer);
@@ -235,14 +272,14 @@
     }).then(function (res) {
       try { localStorage.setItem(READY_KEY, '1'); } catch (_) {}
       first = parse(res && res.data ? res.data.text : '');
-      if (first.reference) return first;
+      if (first.reference && first.amount) return first;
       return worker.setParameters({ tessedit_pageseg_mode: '11' })
         .then(function () { return withTimeout(worker.recognize(canvas), 30000); })
         .then(function (res2) {
           var second = parse(res2 && res2.data ? res2.data.text : '');
           return {
-            reference: second.reference,
-            amount: first.amount || second.amount,
+            reference: first.reference || second.reference,
+            amount: first.amount && second.amount && first.amount !== second.amount ? null : first.amount || second.amount,
             date: first.date || second.date
           };
         }, function () { return first; })
@@ -349,22 +386,25 @@
     }
     if (r.amount) {
       var max = Number(amt.max);
-      if (max > 0 && r.amount - max > 0.004) notes.push('Your receipt shows ' + peso(r.amount) + ', more than your balance of ' + peso(max) + '. Enter the amount for your bill, or contact support.');
-      else if (fill(amt, r.amount.toFixed(2))) chips.push(peso(r.amount));
+      if (fill(amt, r.amount.toFixed(2))) chips.push(peso(r.amount));
+      else if (Number(amt.value) !== r.amount) notes.push('Your receipt shows ' + peso(r.amount) + '. Check the amount you entered.');
+      if (max > 0 && r.amount > max) notes.push('The receipt amount exceeds your balance of ' + peso(max) + '. Check the receipt or contact support before submitting.');
+    } else if (!amt.value) {
+      notes.push('Please enter the amount sent from your receipt, excluding transfer fees.');
     }
     if (r.date && (!date.max || r.date <= date.max) && fill(date, r.date)) chips.push(niceDate(r.date));
-
-    if (!r.reference) {
-      status('warn', (chips.length ? 'We filled in what we could read, but not the reference number. ' : 'We couldn’t read this receipt. ') + 'Please type the reference number from your receipt below.', chips);
-    } else if (notes.length) {
+    if (chips.length) $('gcashConfirm').checked = false;
+    if (!r.reference && !ref.value) notes.push('Please type the reference number from your receipt.');
+    if (notes.length) {
       status('warn', notes.join(' '), chips);
     } else {
-      status('ok', 'Receipt read. Check the details below, then submit.', chips);
+      status('ok', 'Check the amount, reference and date against your receipt before submitting.', chips);
     }
   }
 
   function reset() {
     seq++;
+    $('gcashAmount').value = '';
     ['gcashRef', 'gcashAmount', 'gcashDate'].forEach(function (id) {
       var el = $(id); if (!el) return;
       tag(el, false); delete el.dataset.rrUser;
@@ -387,13 +427,25 @@
     } else {
       thumb.removeAttribute('src'); thumb.hidden = true; ico.hidden = false;
       $('rrTitle').textContent = 'Upload your receipt';
-      $('rrSub').textContent = 'We’ll fill in the reference number for you';
+      $('rrSub').textContent = 'We’ll read the amount, reference and date';
     }
   }
 
   function onFile() {
     var input = $('gcashProof'), file = input.files && input.files[0], mine = ++seq;
-    ['gcashRef', 'gcashAmount', 'gcashDate'].forEach(function (id) { var el = $(id); if (el && el.dataset.rrAuto === '1') tag(el, false); });
+    // A replacement screenshot starts a fresh transaction. Keep edits made
+    // during this scan, but never reuse the previous receipt's details.
+    var replacing = !!thumbUrl;
+    $('gcashConfirm').checked = false;
+    ['gcashRef', 'gcashAmount', 'gcashDate'].forEach(function (id) {
+      var el = $(id);
+      if (id !== 'gcashAmount' && !replacing) return;
+      if (id === 'gcashAmount' || el.dataset.rrAuto === '1' || el.dataset.rrUser === '1') {
+        el.value = id === 'gcashDate' ? el.max : '';
+      }
+      delete el.dataset.rrUser;
+      tag(el, false);
+    });
     if (!file) { showFile(null); status(''); return; }
     showFile(file);
     var first = true;
@@ -403,7 +455,7 @@
     prep.then(read).then(function (r) {
       if (mine === seq) apply(r);
     }, function () {
-      if (mine === seq) status('warn', 'We couldn’t read this receipt automatically. Please type the reference number below.');
+      if (mine === seq) status('warn', 'We couldn’t read this receipt automatically. Please enter the amount and reference number, then check the payment date.');
     });
   }
 
@@ -432,6 +484,7 @@
     showFile(null);
 
     input.addEventListener('change', onFile);
+    if (input.files && input.files.length) onFile();
     input.addEventListener('focus', function () { zone.classList.add('rr-focus'); });
     input.addEventListener('blur', function () { zone.classList.remove('rr-focus'); });
     zone.addEventListener('pointerdown', warm, { once: true });
@@ -445,6 +498,7 @@
           if (clean !== el.value) el.value = clean;
         }
         el.dataset.rrUser = '1'; tag(el, false);
+        $('gcashConfirm').checked = false;
       });
     });
   }
