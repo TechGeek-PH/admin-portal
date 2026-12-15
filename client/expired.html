@@ -72,7 +72,7 @@ table.bd td:last-child{text-align:right;font-weight:800}
 .sig b{display:block}
 .sig span{color:var(--m);font-size:.76rem}
 </style>
-<script>if(/\.github\.io$/.test(location.hostname)){location.replace("https://bill-reminder.network-techgeekph.com/");}</script>
+<script>if(/\.github\.io$/.test(location.hostname)){location.replace("http://10.69.0.1:5050/notice");}</script>
 <!--TGPH_DATA-->
 </head>
 <body>
@@ -125,7 +125,17 @@ table.bd td:last-child{text-align:right;font-weight:800}
 <script>
 (function(){
   var d = window.__TGPH;
-  if (!d || !d.found) { var b = document.getElementById('mynotice'); if (b) b.style.display = ''; return; }
+  if (!d || !d.found) {
+    var b = document.getElementById('mynotice'); if (b) b.style.display = '';
+    if (!d) {
+      // No account data yet: ask the router (via the client's own gateway) for this client's notice.
+      var K = 'tgph_notice_try', last = 0;
+      try { last = Number(sessionStorage.getItem(K) || 0); } catch (e) {}
+      var go = function(){ try { sessionStorage.setItem(K, String(Date.now())); } catch (e) {} location.replace('http://10.69.0.1:5050/notice'); };
+      if (Date.now() - last > 60000) { go(); } else { setTimeout(go, 61000 - (Date.now() - last)); }
+    }
+    return;
+  }
   var $ = function(id){ return document.getElementById(id); };
   var peso = function(n){ return '\u20B1' + Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var monthName = function(p){ var a = String(p||'').split('-'); var m = ['January','February','March','April','May','June','July','August','September','October','November','December'][Number(a[1])-1]; return m ? m + ' ' + a[0] : p; };
