@@ -72,7 +72,7 @@ table.bd td:last-child{text-align:right;font-weight:800}
 .sig b{display:block}
 .sig span{color:var(--m);font-size:.76rem}
 </style>
-<script>if(/\.github\.io$/.test(location.hostname)){location.replace("http://10.69.0.1:5050/notice");}</script>
+<script>if(/\.github\.io$/.test(location.hostname)){location.replace("http://104.98.0.1:5050/notice");}</script>
 <!--TGPH_DATA-->
 </head>
 <body>
@@ -85,7 +85,7 @@ table.bd td:last-child{text-align:right;font-weight:800}
     <span class="en">Your account is on hold. Please pay to reconnect.</span></p>
   <div class="actions">
     <a class="btn pay" href="https://client.network-techgeekph.com/payment">Mag-login at Magbayad</a>
-    <a class="btn dash" id="mynotice" href="http://10.69.0.1:5050/notice" style="display:none">Tingnan ang aking billing notice</a>
+    <a class="btn dash" id="mynotice" href="http://104.98.0.1:5050/notice" style="display:none">Tingnan ang aking billing notice</a>
     <a class="btn msg" href="https://m.me/526246293907286" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.15.26.35.27.57l.05 1.78a.8.8 0 0 0 1.12.71l1.98-.87a.8.8 0 0 1 .53-.04c.91.25 1.87.38 2.91.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2Zm6 7.46-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63Z"/></svg>Message sa Messenger</a>
   </div>
 </section>
@@ -131,7 +131,7 @@ table.bd td:last-child{text-align:right;font-weight:800}
       // No account data yet: ask the router (via the client's own gateway) for this client's notice.
       var K = 'tgph_notice_try', last = 0;
       try { last = Number(sessionStorage.getItem(K) || 0); } catch (e) {}
-      var go = function(){ try { sessionStorage.setItem(K, String(Date.now())); } catch (e) {} location.replace('http://10.69.0.1:5050/notice'); };
+      var go = function(){ try { sessionStorage.setItem(K, String(Date.now())); } catch (e) {} location.replace('http://104.98.0.1:5050/notice'); };
       if (Date.now() - last > 60000) { go(); } else { setTimeout(go, 61000 - (Date.now() - last)); }
     }
     return;
