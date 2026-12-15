@@ -51,7 +51,28 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .note b{color:var(--ink)}
 footer{text-align:center;padding:18px 0 26px;color:#8291a0;font-size:.63rem}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.btn{flex:1 1 100%}.hero{padding:22px 18px}.card{padding:16px}}
+
+.letter{display:none;padding:0;overflow:hidden}
+.letter.on{display:block}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line);background:#fbfdff}
+.lh .t{font-size:.66rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--b2)}
+.lh .d{font-size:.74rem;color:var(--m)}
+.lb{padding:18px 20px;font-size:.86rem;line-height:1.65}
+.lb p{margin:0 0 12px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:.8rem}
+.meta dt{color:var(--m)}
+.meta dd{margin:0;font-weight:800}
+.amt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:#fff7e6;border:1px solid #f6d58a}
+.amt span{font-size:.74rem;font-weight:800;color:#8a5a00;text-transform:uppercase;letter-spacing:.06em}
+.amt b{font-size:1.45rem;color:#5c3b00;letter-spacing:-.02em}
+table.bd{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:.8rem}
+table.bd td{padding:7px 0;border-bottom:1px dashed var(--line)}
+table.bd td:last-child{text-align:right;font-weight:800}
+.sig{margin-top:16px;font-size:.84rem}
+.sig b{display:block}
+.sig span{color:var(--m);font-size:.76rem}
 </style>
+<!--TGPH_DATA-->
 </head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="../assets/TechGeekPH%20-%20logo.png" alt="TechGeekPH"><span class="tag">Account on hold</span></div></header>
@@ -67,6 +88,26 @@ footer{text-align:center;padding:18px 0 26px;color:#8291a0;font-size:.63rem}
   </div>
 </section>
 
+
+<section class="card letter" id="letter" aria-label="Notice of outstanding balance">
+  <div class="lh"><div class="t">Notice of Outstanding Balance</div><div class="d" id="l-date"></div></div>
+  <div class="lb">
+    <dl class="meta">
+      <dt>Account Name</dt><dd id="l-name"></dd>
+      <dt>Account No.</dt><dd id="l-acct"></dd>
+      <dt>Service Status</dt><dd id="l-status"></dd>
+    </dl>
+    <p>Dear <span id="l-dear"></span>,</p>
+    <p id="l-intro"></p>
+    <div class="amt" id="l-amtbox"><span>Total Amount Due</span><b id="l-total"></b></div>
+    <table class="bd" id="l-bd"></table>
+    <p>We respectfully request that you settle the outstanding balance at your earliest convenience to restore your full internet service. Payment may be made through the TechGeekPH Client Center using GCash, Maya, BPI or GoTyme.</p>
+    <p>If you have already settled this amount, kindly disregard this notice and send your proof of payment to us through Messenger so that we may verify it promptly.</p>
+    <p>Thank you for choosing TechGeekPH.</p>
+    <div class="sig">Respectfully yours,<b>Billing Department</b><span>TechGeekPH Solutions &amp; Services Inc.</span></div>
+  </div>
+</section>
+
 <section class="card">
   <h2>Paano magbayad</h2>
   <ol>
@@ -79,5 +120,42 @@ footer{text-align:center;padding:18px 0 26px;color:#8291a0;font-size:.63rem}
 </section>
 </main>
 <footer>© TechGeekPH Solutions &amp; Services Inc. · Sta. Ana Branch</footer>
+<script>
+(function(){
+  var d = window.__TGPH;
+  if (!d || !d.found) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var peso = function(n){ return '\u20B1' + Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var monthName = function(p){ var a = String(p||'').split('-'); var m = ['January','February','March','April','May','June','July','August','September','October','November','December'][Number(a[1])-1]; return m ? m + ' ' + a[0] : p; };
+  var disc = String(d.profile||'').toLowerCase() === 'disconnected';
+  var total = Number(d.total||0);
+  $('l-date').textContent = d.as_of || '';
+  $('l-name').textContent = d.name;
+  $('l-dear').textContent = d.name;
+  $('l-acct').textContent = d.account_no;
+  $('l-status').textContent = disc ? 'Disconnected' : 'On hold \u2014 limited to 2 Mbps';
+  var period = (d.breakdown||[]).map(function(b){ return monthName(b.billing_period); });
+  var intro = 'This is to formally inform you that your TechGeekPH Fiber Internet account has an outstanding balance' +
+    (period.length ? ' for the billing period' + (period.length > 1 ? 's of ' : ' of ') + (period.length > 1 ? period.slice(0,-1).join(', ') + ' and ' + period[period.length-1] : period[0]) : '') + '. ' +
+    (disc ? 'As a result, your internet service has been temporarily disconnected.'
+          : 'As a result, your internet service has been placed on hold and is currently limited to 2 Mbps.');
+  if (total <= 0) {
+    intro = 'Our records show that your TechGeekPH Fiber Internet service is currently ' + (disc ? 'disconnected' : 'on hold') +
+      '. Please contact us through Messenger so we can assist you with your account.';
+    $('l-amtbox').style.display = 'none';
+    $('l-bd').style.display = 'none';
+  } else {
+    $('l-total').textContent = peso(total);
+    var t = $('l-bd');
+    (d.breakdown||[]).forEach(function(b){
+      var r = t.insertRow(); r.insertCell().textContent = 'Billing for ' + monthName(b.billing_period); r.insertCell().textContent = peso(b.balance);
+    });
+  }
+  $('l-intro').textContent = intro;
+  $('letter').classList.add('on');
+  var ex = document.querySelector('ol code'); if (ex) ex.textContent = d.account_no;
+  var h = document.querySelector('.hero h1'); if (h) h.textContent = disc ? 'Disconnected ang iyong internet' : 'Naka-hold ang iyong internet';
+})();
+</script>
 </body>
 </html>
