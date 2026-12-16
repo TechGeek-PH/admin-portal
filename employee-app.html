@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064f83">
+<meta name="robots" content="noindex">
+<title>TechGeekPH Employee</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#172438;--muted:#5f6f84;--line:#dbe4ee;--brand:#064f83;--brand-ink:#fff;--soft:#e8f1f9;
+--ok:#16865e;--ok-soft:#e3f5ee;--warn:#9a6200;--warn-soft:#fff4dc;--bad:#c40632;--bad-soft:#fde8ec;--shadow:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.06);
+--r:16px;--nav:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);color-scheme:light}
+html[data-theme=dark]{--bg:#0d1520;--card:#152131;--ink:#e6edf5;--muted:#9aaabd;--line:#263547;--brand:#4fa3e0;--brand-ink:#04111d;--soft:#16304a;
+--ok:#45c08d;--ok-soft:#123528;--warn:#f0b54a;--warn-soft:#3a2c10;--bad:#ff6b85;--bad-soft:#3d1520;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.top img{height:30px;width:auto}
+html[data-theme=dark] img[src$="logo.png"]{background:#fff;border-radius:8px;padding:2px 5px}
+html[data-theme=dark] .btn.danger{color:#2a0610}.top .t{flex:1;min-width:0}.top .t b{display:block;font-size:15px}.top .t small{color:var(--muted);font-size:12px}
+.iconbtn{min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;font-size:20px;cursor:pointer}
+.iconbtn:active{background:var(--soft)}
+main{max-width:720px;margin:0 auto;padding:14px 14px calc(var(--nav) + var(--safe-b) + 24px)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.nav .in{display:flex;width:100%;max-width:720px}
+.nav button{flex:1;min-height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer}
+.nav button span{font-size:21px;line-height:1}.nav button[aria-current=page]{color:var(--brand);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0 0 10px}.card h3{font-size:14px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:center;gap:10px}.row .grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:10px 12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--brand);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.grey{background:var(--line);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.block{width:100%}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.big{min-height:64px;font-size:18px;border-radius:16px}
+.stack>*+*{margin-top:10px}
+.clock{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.banner{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;border:1px solid transparent}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}.banner.bad{background:var(--bad-soft);color:var(--bad)}.banner.ok{background:var(--ok-soft);color:var(--ok)}.banner.info{background:var(--soft);color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}.list li{padding:12px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea.input{min-height:90px;resize:vertical}
+.sk{border-radius:10px;background:linear-gradient(90deg,var(--line) 25%,var(--soft) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.2s infinite;height:16px;margin:8px 0}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}*{transition:none!important}}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.overlay .body{flex:1;overflow:auto;padding:16px 16px 8px;max-width:720px;width:100%;margin:0 auto}
+.overlay .foot{padding:12px 16px calc(12px + var(--safe-b));background:var(--card);border-top:1px solid var(--line)}
+.overlay .foot .in{max-width:720px;margin:0 auto}
+.policy{white-space:pre-wrap;word-wrap:break-word;font-size:14.5px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:40px;padding:0 14px;border:0;background:var(--card);cursor:pointer}.seg button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:600}.check input{width:24px;height:24px;flex:none;margin-top:2px}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(5,12,22,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet .p{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + var(--safe-b));max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--safe-b) + 14px);z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ptr{text-align:center;color:var(--muted);font-size:13px;height:0;overflow:hidden;transition:height .15s}
+.ref{font-size:12px;color:var(--muted)}.ref b{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.center{text-align:center}
+.login{max-width:420px;margin:8vh auto 0;padding:0 16px}
+.login img{display:block;height:64px;margin:0 auto 14px}
+.tk b{display:block}.tk .meta{color:var(--muted);font-size:13px}
+.money{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+'use strict';
+const APP_VERSION = 'web-2026.12.16-1';
+const PROD_BASE = 'https://tcexzfztdgximrzuosqs.supabase.co';
+const KEY = 'sb_publishable_8H8_S7NTWvzPCLvYUe2C4g_k3Ltjfiz';
+// Local test server only. A token is never sent anywhere but production
+// unless the page itself is served from this computer.
+const LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const BASE = LOCAL ? location.origin : PROD_BASE;
+const STORE = 'tg_session_v3', SBSTORE = 'sb-tcexzfztdgximrzuosqs-auth-token', PORTAL = 'techgeekph_admin_session';
+const TZ = 'Asia/Manila';
+const CLOSED = ['resolved', 'completed', 'done', 'closed', 'cancelled', 'canceled'];
+const ACK_TEXT = 'I acknowledge that I have read and understood the TechGeekPH Employee Privacy and GPS Monitoring Policy.';
+const ACK_TEXT_FIL = 'Kinikilala ko na nabasa at naunawaan ko ang TechGeekPH Employee Privacy and GPS Monitoring Policy.';
+const GPS_MSG = 'GPS Location Required. Please enable your device location to continue with attendance verification and field assignments.';
+
+let session = null, status = null, serverOffset = 0, tab = 'home', clockTimer = null, busy = false;
+const app = document.getElementById('app');
+
+// ---------- utilities ----------
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const $ = s => app.querySelector(s);
+const nowServer = () => new Date(Date.now() + serverOffset);
+const fmtTime = d => d ? new Date(d).toLocaleTimeString('en-PH', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—';
+const fmtDate = d => d ? new Date(d + (String(d).length === 10 ? 'T00:00:00+08:00' : '')).toLocaleDateString('en-PH', { timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const peso = n => n == null || n === '' ? '—' : '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
+function toast(msg, ms) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms || 3800);
+}
+class NetError extends Error {}
+class ApiError extends Error { constructor(m, code, httpStatus) { super(m); this.code = code; this.httpStatus = httpStatus; } }
+
+// ---------- session / API ----------
+function loadSession() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.access_token ? s : null; } catch (_) { return null; } }
+function saveSession(s) { session = s; try { localStorage.setItem(STORE, JSON.stringify(s)); localStorage.setItem(SBSTORE, JSON.stringify(s)); } catch (_) {} }
+function clearSession() { session = null; try { localStorage.removeItem(STORE); localStorage.removeItem(SBSTORE); localStorage.removeItem(PORTAL); } catch (_) {} }
+async function refreshAuth() {
+  if (!session || !session.refresh_token) return false;
+  try {
+    const r = await fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (!r.ok) return false; const s = await r.json(); if (!s || !s.access_token) return false; saveSession(s); return true;
+  } catch (_) { return false; }
+}
+async function request(path, opt, auth, retry) {
+  opt = opt || {};
+  const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
+  if (auth !== false && session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
+  let r;
+  try { r = await fetch(BASE + path, Object.assign({ cache: 'no-store' }, opt, { headers })); }
+  catch (_) { throw new NetError('No connection. Check your internet and try again.'); }
+  if (r.status === 401 && auth !== false && retry !== false && await refreshAuth()) return request(path, opt, auth, false);
+  const text = await r.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  if (!r.ok) {
+    if (r.status === 401) { clearSession(); render(); throw new ApiError('Your session expired. Please sign in again.', 'AUTH', 401); }
+    throw new ApiError((data && (data.message || data.error_description)) || ('Request failed (' + r.status + ')'), data && data.code, r.status);
+  }
+  return data;
+}
+const rpc = (name, args) => request('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args || {}) });
+
+// ---------- offline Time-Out outbox ----------
+const outboxKey = () => 'tg_wf_outbox_v1:' + (session && session.user && session.user.id || 'anon');
+function outbox() { try { return JSON.parse(localStorage.getItem(outboxKey()) || '[]'); } catch (_) { return []; } }
+function setOutbox(list) { try { localStorage.setItem(outboxKey(), JSON.stringify(list)); } catch (_) {} }
+let flushing = false;
+async function flushOutbox() {
+  if (flushing || !session) return; const items = outbox(); if (!items.length) return;
+  flushing = true; let changed = false;
+  try {
+    for (const it of items) {
+      let res;
+      try {
+        res = await rpc('tg_wf_time_out', { p_lat: it.lat, p_lng: it.lng, p_accuracy_m: it.acc, p_fix_at: it.fix_at, p_remarks: null,
+          p_app_version: APP_VERSION, p_client_event_id: it.id, p_client_recorded_at: it.recorded_at });
+      } catch (e) { if (e instanceof NetError || (e instanceof ApiError && e.code === 'AUTH')) break; res = { ok: false, message: e.message }; }
+      setOutbox(outbox().filter(x => x.id !== it.id)); changed = true;
+      if (res && res.ok) toast('Saved Time-Out sent. Server time ' + fmtTime(res.time_out) + (res.review_request ? ' · review ' + res.review_request : ''), 6000);
+      else toast('Saved Time-Out was not accepted: ' + ((res && res.message) || 'unknown reason') + (res && res.check_ref ? ' (' + res.check_ref + ')' : ''), 8000);
+    }
+  } finally { flushing = false; }
+  if (changed) await refreshAll();
+}
+window.addEventListener('online', flushOutbox);
+
+// ---------- location ----------
+function getFix(timeoutMs) {
+  return new Promise(resolve => {
+    if (!window.isSecureContext && !LOCAL) return resolve({ error: 'INSECURE', detail: 'Location needs a secure (https) page.' });
+    if (!navigator.geolocation) return resolve({ error: 'UNSUPPORTED', detail: 'This device or browser does not provide location.' });
+    navigator.geolocation.getCurrentPosition(p => resolve({
+      lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, fix_at: new Date(p.timestamp || Date.now()).toISOString()
+    }), e => resolve({ error: e.code === 1 ? 'DENIED' : e.code === 3 ? 'TIMEOUT' : 'UNAVAILABLE',
+      detail: e.code === 1 ? 'Location permission is turned off for this app.' : e.code === 3 ? 'The device could not get a location in time.' : 'The device location is off or no signal is available.' }),
+    { enableHighAccuracy: true, timeout: timeoutMs || 15000, maximumAge: 0 });
+  });
+}
+async function permissionGranted() {
+  try { const p = await navigator.permissions.query({ name: 'geolocation' }); return p.state === 'granted'; } catch (_) { return false; }
+}
+
+// ---------- labels ----------
+const REASON = {
+  REST_DAY: 'Rest day on your schedule', NO_SCHEDULE: 'No schedule found for today', LOCATION_STALE: 'Location reading was old',
+  FIX_TIME_MISSING: 'Location time missing', CLIENT_CLOCK_AHEAD: 'Phone clock is ahead of server time', INVALID_COORDINATES: 'Invalid location',
+  INVALID_ACCURACY: 'Invalid accuracy', MOCK_LOCATION_SIGNAL: 'Mock location detected', GEOFENCE_OUTSIDE: 'Outside the office area',
+  GEOFENCE_UNCERTAIN: 'Location too inaccurate to confirm', GEOFENCE_UNAVAILABLE: 'No location reading', GEOFENCE_NOT_CONFIGURED: 'Office area not set up yet'
+};
+const reasonText = c => REASON[c] || String(c).replace(/_/g, ' ').toLowerCase();
+const GEO = { INSIDE: ['ok', 'Inside office area'], OUTSIDE: ['bad', 'Outside office area'], UNCERTAIN: ['warn', 'Location uncertain'], UNAVAILABLE: ['warn', 'No location'], NOT_CONFIGURED: ['grey', 'Office area not set'], NOT_REQUIRED: ['grey', 'Not checked'] };
+const DUTY = { ON_DUTY: ['ok', 'On duty'], OFF_DUTY: ['grey', 'Shift completed'], SCHEDULED: ['warn', 'Not timed in'], REST_DAY: ['grey', 'Rest day'] };
+const pill = (cls, text) => '<span class="pill ' + cls + '">' + esc(text) + '</span>';
+const skeleton = n => '<div class="card">' + Array.from({ length: n || 3 }, (_, i) => '<div class="sk" style="width:' + (90 - i * 15) + '%"></div>').join('') + '</div>';
+const refLine = ref => ref ? '<div class="ref">Reference: <b>' + esc(ref) + '</b></div>' : '';
+
+// ---------- shell ----------
+function shell() {
+  app.innerHTML =
+    '<header class="top"><img src="assets/logo.png" alt="TechGeekPH"><div class="t"><b id="hdrName">Employee</b><small id="hdrSub">TechGeekPH</small></div>' +
+    '<button class="iconbtn" id="themeBtn" aria-label="Switch light or dark mode" title="Theme">🌓</button></header>' +
+    '<div class="ptr" id="ptr">Release to refresh</div><main id="view" tabindex="-1"></main>' +
+    '<nav class="nav" aria-label="Main"><div class="in">' +
+    [['home', '⌂', 'Home'], ['attendance', '◷', 'Attendance'], ['tickets', '✚', 'Tickets'], ['earnings', '₱', 'Earnings'], ['account', '☺', 'Account']]
+      .map(([k, i, l]) => '<button data-tab="' + k + '"><span aria-hidden="true">' + i + '</span>' + l + '</button>').join('') + '</div></nav>';
+  app.querySelectorAll('.nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+  $('#themeBtn').onclick = cycleTheme;
+  setupPullToRefresh();
+}
+function go(t, replace) {
+  if (replace) history.replaceState({ tab: t }, '', '#' + t); else if (location.hash !== '#' + t) history.pushState({ tab: t }, '', '#' + t);
+  tab = t; renderTab();
+}
+window.addEventListener('popstate', () => {
+  const sheet = document.querySelector('.sheet'); if (sheet) { sheet.remove(); return; }
+  const t = (location.hash || '#home').slice(1); if (session && status && ['home', 'attendance', 'tickets', 'earnings', 'account'].includes(t)) { tab = t; renderTab(); }
+});
+function header() {
+  if (!status || !$('#hdrName')) return;
+  $('#hdrName').textContent = status.employee.full_name || 'Employee';
+  $('#hdrSub').textContent = [status.employee.employee_id, status.employee.branch].filter(Boolean).join(' · ');
+}
+function setupPullToRefresh() {
+  let y0 = null, dy = 0; const ptr = $('#ptr');
+  window.addEventListener('touchstart', e => { y0 = window.scrollY <= 0 && !document.querySelector('.overlay,.sheet') ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  window.addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; ptr.style.height = dy > 20 ? Math.min(dy - 20, 44) + 'px' : '0'; ptr.style.lineHeight = ptr.style.height; }, { passive: true });
+  window.addEventListener('touchend', () => { if (y0 != null && dy > 80) refreshAll(); y0 = null; ptr.style.height = '0'; });
+}
+function cycleTheme() {
+  const order = ['system', 'light', 'dark']; const cur = localStorage.getItem('tg_theme') || 'system';
+  setTheme(order[(order.indexOf(cur) + 1) % 3]); toast('Theme: ' + (localStorage.getItem('tg_theme')));
+}
+function setTheme(v) {
+  try { localStorage.setItem('tg_theme', v); } catch (_) {}
+  const dark = v === 'dark' || (v === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0d1520' : '#064f83';
+}
+setTheme(localStorage.getItem('tg_theme') || 'system');
+matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTheme(localStorage.getItem('tg_theme') || 'system'));
+
+// ---------- boot / status ----------
+async function loadStatus() {
+  const t0 = Date.now(); const s = await rpc('tg_wf_my_status');
+  const rtt = Date.now() - t0; serverOffset = Date.parse(s.server_time) + rtt / 2 - Date.now(); status = s; return s;
+}
+async function refreshAll() {
+  try { await loadStatus(); header(); } catch (e) { if (!(e instanceof NetError)) { toast(e.message); } else toast('Offline — showing last loaded information.'); }
+  renderTab();
+}
+async function render() {
+  clearInterval(clockTimer); document.querySelectorAll('.overlay,.sheet').forEach(n => n.remove());
+  session = loadSession();
+  if (!session) return renderLogin();
+  shell(); $('#view').innerHTML = skeleton(4) + skeleton(3);
+  try { await loadStatus(); }
+  catch (e) {
+    if (e instanceof ApiError && (e.code === 'PGRST202' || e.httpStatus === 404)) return renderUnavailable();
+    if (e instanceof ApiError && e.code === 'AUTH') return;
+    $('#view').innerHTML = '<div class="banner bad" role="alert">' + esc(e.message) + '</div><button class="btn block" id="retry">Try again</button>';
+    $('#retry').onclick = render; return;
+  }
+  header(); flushOutbox();
+  const initial = (location.hash || '#home').slice(1);
+  tab = ['home', 'attendance', 'tickets', 'earnings', 'account'].includes(initial) ? initial : 'home';
+  history.replaceState({ tab }, '', '#' + tab);
+  if (status.policy_ack_required) return showOnboarding(false);
+  renderTab();
+}
+function renderUnavailable() {
+  $('#view').innerHTML = '<div class="card"><h2>New employee app not yet enabled</h2><p class="muted">This version needs a server update that management has not switched on yet. Please keep using the current app.</p>' +
+    '<a class="btn primary block" href="app.html">Open the current app</a></div>';
+}
+
+// ---------- login ----------
+function renderLogin(msg) {
+  clearInterval(clockTimer);
+  app.innerHTML = '<div class="login"><img src="assets/logo.png" alt="TechGeekPH"><div class="card"><h2 class="center">Employee sign in</h2>' +
+    '<form id="lf" novalidate><label class="f" for="lid">Employee ID, username or email</label><input class="input" id="lid" autocomplete="username" required>' +
+    '<label class="f" for="lpw">Password</label><input class="input" id="lpw" type="password" autocomplete="current-password" required>' +
+    '<div id="lmsg" class="banner bad hidden" role="alert" style="margin-top:12px"></div>' +
+    '<button class="btn primary block" id="lbtn" style="margin-top:14px">Sign in</button></form></div>' +
+    '<p class="center small muted">Use the same account as the TechGeekPH app.</p></div>';
+  if (msg) { $('#lmsg').textContent = msg; $('#lmsg').classList.remove('hidden'); }
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const btn = $('#lbtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      let id = $('#lid').value.trim(); if (!id || !$('#lpw').value) throw new Error('Enter your account and password.');
+      if (!id.includes('@')) { const d = await request('/rest/v1/rpc/resolve_app_login', { method: 'POST', body: JSON.stringify({ p_identifier: id }) }, false); if (!d) throw new Error('Account not found.'); id = String(d); }
+      const s = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: id, password: $('#lpw').value }) }, false);
+      saveSession(s); render();
+    } catch (err) { $('#lmsg').textContent = err.message || 'Sign in failed.'; $('#lmsg').classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Sign in'; }
+  };
+}
+
+// ---------- privacy onboarding ----------
+async function showOnboarding(fromAccount) {
+  const ov = document.createElement('div'); ov.className = 'overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Employee Privacy and GPS Monitoring Notice');
+  ov.innerHTML = '<div class="body" id="obody">' + skeleton(6) + '</div>'; document.body.appendChild(ov);
+  let p;
+  try { p = await rpc('tg_wf_my_policy_status'); }
+  catch (e) { ov.querySelector('#obody').innerHTML = '<div class="banner bad">' + esc(e.message) + '</div><button class="btn block" id="oretry">Try again</button>'; ov.querySelector('#oretry').onclick = () => { ov.remove(); showOnboarding(fromAccount); }; return; }
+  if (!p.policy_published || !p.current) {
+    ov.querySelector('#obody').innerHTML = '<div class="card"><h2>Privacy policy</h2><p class="muted">Management has not published the Employee Privacy and GPS Monitoring Policy yet. No location monitoring runs until it is published and approved.</p></div>';
+    const f = document.createElement('div'); f.className = 'foot'; f.innerHTML = '<div class="in"><button class="btn block">Close</button></div>'; f.querySelector('button').onclick = () => ov.remove(); ov.appendChild(f); return;
+  }
+  const c = p.current; let lang = 'en'; const needAck = !!p.acknowledgment_required && !fromAccount;
+  const readOnly = !p.acknowledgment_required;
+  ov.querySelector('#obody').innerHTML =
+    '<div class="row" style="margin-bottom:12px"><img src="assets/logo.png" alt="" style="height:36px"><div class="grow"><b>TechGeekPH Solutions &amp; Services Inc.</b><div class="small muted">Employee Privacy and GPS Monitoring Notice</div></div></div>' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px"><div class="small muted">Version <b>' + esc(c.version) + '</b> · Effective ' + esc(fmtDate(c.effective_at)) + '</div>' +
+    '<div class="seg" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">English</button><button data-l="fil" aria-pressed="false">Filipino</button></div></div>' +
+    '<h2 style="font-size:18px;margin:4px 0 10px">' + esc(c.title) + '</h2><div class="policy" id="ptext"></div><div id="pend" style="height:1px"></div>' +
+    (readOnly && p.last_acknowledgment ? '<div class="banner ok" style="margin-top:12px">You acknowledged version ' + esc(p.last_acknowledgment.version) + ' on ' + esc(fmtDate(p.last_acknowledgment.acknowledged_at)) + '.' + refLine(p.last_acknowledgment.audit_ref) + '</div>' : '');
+  const setLang = l => { lang = l; ov.querySelector('#ptext').textContent = (l === 'fil' && c.body_fil) ? c.body_fil : c.body_en; ov.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l))); };
+  ov.querySelectorAll('.seg button').forEach(b => b.onclick = () => setLang(b.dataset.l)); setLang('en');
+  const foot = document.createElement('div'); foot.className = 'foot';
+  if (readOnly || fromAccount && !p.acknowledgment_required) {
+    foot.innerHTML = '<div class="in"><button class="btn block" id="oclose">Close</button></div>'; ov.appendChild(foot);
+    foot.querySelector('#oclose').onclick = () => ov.remove(); return;
+  }
+  foot.innerHTML = '<div class="in"><div id="ohint" class="small muted" style="margin-bottom:6px">Scroll to the end of the notice to continue.</div>' +
+    '<label class="check"><input type="checkbox" id="ock" disabled><span>' + esc(ACK_TEXT) + '<span class="small muted" style="display:block;font-weight:400">' + esc(ACK_TEXT_FIL) + '</span></span></label>' +
+    '<div id="omsg" class="banner bad hidden" role="alert"></div>' +
+    '<button class="btn primary block" id="oack" disabled>Acknowledge and Continue</button>' +
+    '<div class="grid2" style="margin-top:8px"><button class="btn" id="ofull">View Full Policy</button><button class="btn" id="ohelp">Request Assistance</button></div>' +
+    (status.attendance && status.attendance.open ? '<button class="btn block" id="oto" style="margin-top:8px">I need to Time-Out now</button>' : '') + '</div>';
+  ov.appendChild(foot);
+  const ck = foot.querySelector('#ock'), ack = foot.querySelector('#oack'), body = ov.querySelector('#obody');
+  const reached = () => { ck.disabled = false; foot.querySelector('#ohint').textContent = 'Tick the box to confirm.'; };
+  new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { reached(); o.disconnect(); } }, { root: body }).observe(ov.querySelector('#pend'));
+  ck.onchange = () => { ack.disabled = !ck.checked; };
+  foot.querySelector('#ofull').onclick = () => { body.scrollTop = 0; ov.querySelector('#ptext').focus && ov.querySelector('h2').scrollIntoView(); };
+  foot.querySelector('#ohelp').onclick = () => sheet('<h2>Request assistance</h2><p>If anything in this notice is unclear, or you want to ask about your information, contact your supervisor or the Company privacy contact named in section 1 of the policy.</p><p class="muted small">Acknowledging confirms you read the notice. Android location permission is a separate choice that the app asks for only when it is needed.</p>');
+  const to = foot.querySelector('#oto'); if (to) to.onclick = () => { ov.remove(); go('attendance'); toast('Please acknowledge the policy after your shift.'); };
+  ack.onclick = async () => {
+    ack.disabled = true; ack.textContent = 'Saving…'; foot.querySelector('#omsg').classList.add('hidden');
+    try {
+      const r = await rpc('tg_wf_acknowledge_policy', { p_version_id: c.id, p_content_hash: c.content_hash, p_language: lang, p_app_version: APP_VERSION });
+      if (!r || !r.ok) throw new Error((r && r.message) || 'Not saved.');
+      ov.remove(); await loadStatus(); header(); go(tab, true);
+      toast('Acknowledgment recorded · ' + r.audit_ref, 6000);
+    } catch (e) { const m = foot.querySelector('#omsg'); m.textContent = e.message + ' Nothing was recorded.'; m.classList.remove('hidden'); ack.disabled = !ck.checked; ack.textContent = 'Acknowledge and Continue'; }
+  };
+}
+function sheet(html) {
+  const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = '<div class="p" role="dialog" aria-modal="true">' + html + '<button class="btn block" data-close style="margin-top:14px">Close</button></div>';
+  s.onclick = e => { if (e.target === s || e.target.hasAttribute('data-close')) s.remove(); };
+  document.body.appendChild(s); return s;
+}
+
+// ---------- tabs ----------
+function renderTab() {
+  if (!$('#view')) return; clearInterval(clockTimer);
+  app.querySelectorAll('.nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ home: viewHome, attendance: viewAttendance, tickets: viewTickets, earnings: viewEarnings, account: viewAccount })[tab]();
+  window.scrollTo(0, 0);
+}
+function startClock() {
+  const tick = () => { const n = nowServer(); const el = $('#clock'); if (!el) return clearInterval(clockTimer);
+    el.textContent = n.toLocaleTimeString('en-PH', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' }); };
+  tick(); clockTimer = setInterval(tick, 1000);
+}
+function pendingBanner() {
+  const q = outbox(); if (!q.length) return '';
+  return '<div class="banner warn" role="status"><b>Time-Out saved on this phone, not yet sent.</b><br>Tapped at ' + esc(fmtTime(q[0].recorded_at)) +
+    '. It is sent automatically when you are back online; until the server confirms it, your shift is still open.</div>';
+}
+function ackBanner() {
+  return status.policy_ack_required ? '<div class="banner warn">Please read and acknowledge the updated privacy policy. <button class="btn" id="ackNow" style="min-height:38px;margin-top:6px">Open policy</button></div>' : '';
+}
+function bindAck() { const b = $('#ackNow'); if (b) b.onclick = () => showOnboarding(false); }
+
+function viewHome() {
+  const s = status, a = s.attendance || {}, d = DUTY[s.duty_state] || ['grey', s.duty_state];
+  const enf = s.location_check.enforcement;
+  $('#view').innerHTML = pendingBanner() + ackBanner() +
+    '<div class="card"><div class="small muted" id="hdate">' + esc(nowServer().toLocaleDateString('en-PH', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })) + ' · Philippine time</div>' +
+    '<div class="clock" id="clock" aria-live="off">—</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">' + pill(d[0], d[1]) +
+    pill('grey', 'Schedule: ' + (s.schedule_today === 'NONE' ? 'none' : s.schedule_today)) + '</div></div>' +
+    '<div class="card"><h2>Today</h2><div class="grid2">' +
+    '<div class="stat"><small>Shift</small><b>' + esc(String(s.shift.start).slice(0, 5)) + '–' + esc(String(s.shift.end).slice(0, 5)) + '</b></div>' +
+    '<div class="stat"><small>Grace period</small><b>' + esc(s.shift.grace_minutes) + ' min</b></div>' +
+    '<div class="stat"><small>Time In</small><b>' + esc(fmtTime(a.time_in)) + '</b></div>' +
+    '<div class="stat"><small>Time Out</small><b>' + esc(fmtTime(a.time_out)) + '</b></div></div>' +
+    '<button class="btn primary block big" id="hAtt" style="margin-top:12px">' + (s.duty_state === 'ON_DUTY' ? 'Time Out' : s.duty_state === 'OFF_DUTY' ? 'View attendance' : 'Time In') + '</button></div>' +
+    '<div class="card"><h2>Location</h2><div class="stack small">' +
+    '<div class="row"><span class="grow">Attendance location check</span>' + pill(enf === 'OFF' ? 'grey' : enf === 'WARN' ? 'warn' : 'ok', enf === 'OFF' ? 'Off' : enf === 'WARN' ? 'Warning only' : 'Required') + '</div>' +
+    '<div class="row"><span class="grow">Field location monitoring</span>' + pill(s.gps_monitoring_enabled ? 'ok' : 'grey', s.gps_monitoring_enabled ? 'Enabled by management' : 'Not active') + '</div>' +
+    '<div class="muted">' + (s.gps_monitoring_enabled ? 'Monitoring runs only while you are timed in on an approved assignment.' : 'No background tracking. Location is read only when you tap Time In.') + '</div></div></div>' +
+    '<div class="grid2"><button class="btn" id="hTk">Tickets</button><button class="btn" id="hEarn">Earnings</button></div>' +
+    (s.pending_corrections ? '<div class="banner info" style="margin-top:12px">' + esc(s.pending_corrections) + ' attendance request(s) waiting for review.</div>' : '');
+  startClock(); bindAck();
+  $('#hAtt').onclick = () => go('attendance'); $('#hTk').onclick = () => go('tickets'); $('#hEarn').onclick = () => go('earnings');
+}
+
+async function viewAttendance() {
+  const s = status, a = s.attendance || {};
+  const canIn = s.duty_state === 'SCHEDULED' || s.duty_state === 'REST_DAY';
+  const queued = outbox().length > 0;
+  $('#view').innerHTML = pendingBanner() + ackBanner() + '<div id="attMsg"></div>' +
+    '<div class="card center"><div class="small muted">Philippine time (server)</div><div class="clock" id="clock">—</div>' +
+    '<div class="small muted" style="margin:6px 0 14px">' + (a.time_in ? 'Time In ' + esc(fmtTime(a.time_in)) : 'Not timed in today') + (a.time_out ? ' · Time Out ' + esc(fmtTime(a.time_out)) : '') + '</div>' +
+    (canIn ? '<button class="btn primary block big" id="btnIn">Time In</button>' : '') +
+    (s.duty_state === 'ON_DUTY' ? '<button class="btn danger block big" id="btnOut"' + (queued ? ' disabled' : '') + '>Time Out</button>' : '') +
+    (s.duty_state === 'OFF_DUTY' ? '<div class="banner ok">Shift completed for today.</div>' : '') +
+    (canIn && s.location_check.enforcement !== 'OFF' ? '<div class="small muted" style="margin-top:8px">Your location is read once when you tap Time In.</div>' : '') + '</div>' +
+    '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Attendance requests</h2><button class="btn" id="newCor">New request</button></div><div id="corList">' + skeleton(2) + '</div></div>' +
+    '<div class="card"><h2>Recent checks</h2><div id="chkList">' + skeleton(2) + '</div></div>';
+  startClock(); bindAck();
+  if ($('#btnIn')) $('#btnIn').onclick = doTimeIn;
+  if ($('#btnOut')) $('#btnOut').onclick = confirmTimeOut;
+  $('#newCor').onclick = () => correctionForm();
+  loadCorrections(); loadChecks();
+}
+function attMsg(html) { const m = $('#attMsg'); if (m) { m.innerHTML = html; m.scrollIntoView({ block: 'nearest' }); } }
+
+let pendingInId = null;
+async function doTimeIn() {
+  if (busy) return; busy = true; const btn = $('#btnIn'); btn.disabled = true;
+  try {
+    if (!navigator.onLine) { attMsg('<div class="banner bad" role="alert">Time In needs an internet connection so the server can confirm it. Please connect and try again.</div>'); return; }
+    btn.textContent = 'Getting location…'; const fix = await getFix(15000);
+    btn.textContent = 'Confirming with server…';
+    pendingInId = pendingInId || uuid();
+    let r;
+    try {
+      r = await rpc('tg_wf_time_in', { p_lat: fix.lat == null ? null : fix.lat, p_lng: fix.lng == null ? null : fix.lng, p_accuracy_m: fix.acc == null ? null : fix.acc,
+        p_fix_at: fix.fix_at || null, p_mock_signal: null, p_remarks: null, p_app_version: APP_VERSION, p_client_event_id: pendingInId });
+    } catch (e) {
+      if (e instanceof NetError) { attMsg('<div class="banner bad" role="alert">No connection — Time In was <b>not</b> confirmed. Tap Time In again to retry; the same request is reused so it cannot be counted twice.</div>'); return; }
+      pendingInId = null; throw e;
+    }
+    pendingInId = null;
+    if (r && r.ok) {
+      await loadStatus(); header(); renderTab();
+      const g = GEO[r.geofence] || ['grey', r.geofence];
+      attMsg('<div class="banner ok" role="status"><b>Time In confirmed at ' + esc(fmtTime(r.time_in)) + '</b> (server time).<div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0">' +
+        pill(r.punctuality === 'LATE' ? 'warn' : 'ok', r.punctuality === 'ON_TIME' ? 'On time' : r.punctuality === 'LATE' ? 'Late' : 'Unscheduled') + pill(g[0], g[1]) + '</div>' +
+        (r.flagged && r.reasons && r.reasons.length ? '<div class="small">For review: ' + esc(r.reasons.map(reasonText).join(', ')) + '</div>' : '') + refLine(r.check_ref) + '</div>');
+      return;
+    }
+    if (r && (r.code === 'LOCATION_UNAVAILABLE' || r.code === 'LOCATION_UNCERTAIN')) return gpsBlock(r, fix);
+    if (r && r.code === 'POLICY_ACK_REQUIRED') { await loadStatus(); return showOnboarding(false); }
+    if (r && ['ALREADY_TIMED_IN', 'SHIFT_ALREADY_COMPLETED'].includes(r.code)) { await loadStatus(); renderTab(); }
+    attMsg('<div class="banner bad" role="alert"><b>Time In not recorded.</b> ' + esc(r && r.message || 'Please try again.') + refLine(r && r.check_ref) +
+      (r && ['OUTSIDE_GEOFENCE', 'NOT_SCHEDULED', 'OPEN_SHIFT_EXISTS'].includes(r.code) ? '<button class="btn block" id="askHelp" style="margin-top:8px">Request attendance assistance</button>' : '') + '</div>');
+    const h = $('#askHelp'); if (h) h.onclick = () => correctionForm(r.code === 'OUTSIDE_GEOFENCE' ? 'OTHER' : 'MISSED_TIME_IN');
+  } catch (e) { attMsg('<div class="banner bad" role="alert">' + esc(e.message) + '</div>'); }
+  finally { busy = false; const b = $('#btnIn'); if (b) { b.disabled = false; b.textContent = 'Time In'; } }
+}
+function gpsBlock(r, fix) {
+  const ov = document.createElement('div'); ov.className = 'overlay'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'gpsT');
+  ov.innerHTML = '<div class="body"><div class="card center" style="margin-top:6vh"><div style="font-size:44px" aria-hidden="true">⌖</div><h2 id="gpsT" style="font-size:19px">GPS Location Required</h2>' +
+    '<p>' + esc(GPS_MSG.replace(/^GPS Location Required\.\s*/, '')) + '</p>' +
+    (fix && fix.detail ? '<p class="small muted">' + esc(fix.detail) + '</p>' : (r.code === 'LOCATION_UNCERTAIN' ? '<p class="small muted">The location reading was not accurate enough. Move near a window or outdoors and retry.</p>' : '')) +
+    refLine(r.check_ref) + '</div>' +
+    '<div class="stack"><button class="btn primary block" id="gRetry">Retry Location Check</button>' +
+    '<button class="btn block" id="gEnable">Enable GPS</button><button class="btn block" id="gSettings">Open App Settings</button>' +
+    '<button class="btn block" id="gHelp">Request Attendance Assistance</button><button class="btn block" id="gPolicy">View Privacy Policy</button>' +
+    '<button class="btn block" id="gClose">Back to app</button></div></div>';
+  document.body.appendChild(ov);
+  const how = '<h2>Turn on location</h2><ol class="small"><li>Swipe down from the top of the screen and turn on <b>Location</b>.</li><li>Open <b>Settings → Apps → TechGeekPH → Permissions → Location</b> and choose <b>Allow only while using the app</b> with <b>Use precise location</b> on.</li><li>Come back and tap <b>Retry Location Check</b>.</li></ol><p class="small muted">The app never asks for location in the background for attendance.</p>';
+  ov.querySelector('#gEnable').onclick = () => sheet(how); ov.querySelector('#gSettings').onclick = () => sheet(how);
+  ov.querySelector('#gRetry').onclick = () => { ov.remove(); doTimeIn(); };
+  ov.querySelector('#gHelp').onclick = () => { ov.remove(); correctionForm('GPS_UNAVAILABLE'); };
+  ov.querySelector('#gPolicy').onclick = () => showOnboarding(true);
+  ov.querySelector('#gClose').onclick = () => ov.remove();
+}
+function confirmTimeOut() {
+  const s = sheet('<h2>Time Out now?</h2><p>This ends your shift for today. Time Out never needs GPS.</p><button class="btn danger block big" id="toGo">Time Out</button>');
+  s.querySelector('#toGo').onclick = () => { s.remove(); doTimeOut(); };
+}
+async function doTimeOut() {
+  if (busy) return; busy = true; const btn = $('#btnOut'); if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  const item = { id: uuid(), recorded_at: nowServer().toISOString(), lat: null, lng: null, acc: null, fix_at: null };
+  try {
+    // Location only if the permission is already on; never prompt or wait long at Time-Out.
+    if (navigator.onLine && await permissionGranted()) { const f = await getFix(6000); if (!f.error) Object.assign(item, { lat: f.lat, lng: f.lng, acc: f.acc, fix_at: f.fix_at }); }
+    let r;
+    try {
+      r = await rpc('tg_wf_time_out', { p_lat: item.lat, p_lng: item.lng, p_accuracy_m: item.acc, p_fix_at: item.fix_at, p_remarks: null, p_app_version: APP_VERSION, p_client_event_id: item.id, p_client_recorded_at: item.recorded_at });
+    } catch (e) {
+      if (!(e instanceof NetError)) throw e;
+      setOutbox(outbox().concat([item])); renderTab();
+      attMsg('<div class="banner warn" role="status">You are offline. Your Time-Out tap at ' + esc(fmtTime(item.recorded_at)) + ' is saved on this phone and will be sent automatically. A manager may confirm the exact time.</div>');
+      return;
+    }
+    if (r && r.ok) {
+      await loadStatus(); header(); renderTab();
+      attMsg('<div class="banner ok" role="status"><b>Time Out confirmed at ' + esc(fmtTime(r.time_out)) + '</b> (server time).' + (r.review_request ? '<div class="small">Sent for review: ' + esc(r.review_request) + '</div>' : '') + refLine(r.check_ref) + '</div>');
+    } else attMsg('<div class="banner bad" role="alert"><b>Time Out not recorded.</b> ' + esc(r && r.message || 'Please try again.') + refLine(r && r.check_ref) + '</div>');
+  } catch (e) { attMsg('<div class="banner bad" role="alert">' + esc(e.message) + '</div>'); }
+  finally { busy = false; const b = $('#btnOut'); if (b) { b.disabled = outbox().length > 0; b.textContent = 'Time Out'; } }
+}
+async function loadCorrections() {
+  const el = $('#corList'); if (!el) return;
+  try {
+    const rows = await request('/rest/v1/tg_wf_attendance_corrections?select=request_ref,attendance_date,request_type,status,source,review_note,created_at&order=created_at.desc&limit=10');
+    if (!$('#corList')) return;
+    el.innerHTML = rows.length ? '<ul class="list">' + rows.map(c => '<li><div class="row"><div class="grow"><b>' + esc(c.request_type.replace(/_/g, ' ')) + '</b><div class="small muted">' + esc(fmtDate(c.attendance_date)) + ' · ' + esc(c.request_ref) + (c.source === 'SYSTEM' ? ' · automatic' : '') + '</div>' +
+      (c.review_note ? '<div class="small">' + esc(c.review_note) + '</div>' : '') + '</div>' + pill(c.status === 'APPROVED' ? 'ok' : c.status === 'REJECTED' ? 'bad' : c.status === 'PENDING' ? 'warn' : 'grey', c.status) +
+      (c.status === 'PENDING' && c.source === 'EMPLOYEE' ? '<button class="btn" data-cancel="' + esc(c.request_ref) + '" style="min-height:40px">Cancel</button>' : '') + '</div></li>').join('') + '</ul>'
+      : '<p class="muted small">No requests. Use this if you missed a Time In or Time Out, or GPS did not work.</p>';
+    el.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { const r = await rpc('tg_wf_cancel_my_correction', { p_request_ref: b.dataset.cancel }); if (!r.ok) throw new Error(r.message); toast('Request cancelled'); loadCorrections(); await loadStatus(); }
+      catch (e) { toast(e.message); b.disabled = false; }
+    });
+  } catch (e) { el.innerHTML = '<p class="small muted">Could not load requests. ' + esc(e.message) + '</p>'; }
+}
+async function loadChecks() {
+  const el = $('#chkList'); if (!el) return;
+  try {
+    const rows = await request('/rest/v1/tg_wf_attendance_checks?select=check_ref,action,decision,geofence_result,punctuality,reason_codes,server_at&order=server_at.desc&limit=8');
+    if (!$('#chkList')) return;
+    el.innerHTML = rows.length ? '<ul class="list">' + rows.map(c => { const g = GEO[c.geofence_result] || ['grey', c.geofence_result];
+      return '<li><div class="row"><div class="grow"><b>' + (c.action === 'TIME_IN' ? 'Time In' : 'Time Out') + '</b> <span class="small muted">' + esc(fmtDate(c.server_at)) + ' ' + esc(fmtTime(c.server_at)) + '</span>' +
+      '<div class="small muted mono">' + esc(c.check_ref) + '</div>' + (c.reason_codes && c.reason_codes.length ? '<div class="small">' + esc(c.reason_codes.map(reasonText).join(', ')) + '</div>' : '') + '</div>' +
+      pill(c.decision === 'REJECTED' ? 'bad' : c.decision === 'ACCEPTED_FLAGGED' ? 'warn' : 'ok', c.decision === 'ACCEPTED_FLAGGED' ? 'For review' : c.decision === 'ACCEPTED' ? 'Accepted' : 'Rejected') + '</div>' +
+      (c.action === 'TIME_IN' ? '<div style="margin-top:4px">' + pill(g[0], g[1]) + '</div>' : '') + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted small">No checks yet.</p>';
+  } catch (e) { el.innerHTML = '<p class="small muted">Could not load checks. ' + esc(e.message) + '</p>'; }
+}
+function correctionForm(type) {
+  const today = status.manila_date;
+  const s = sheet('<h2>Attendance request</h2><form id="cf" novalidate>' +
+    '<label class="f" for="ct">Type</label><select class="input" id="ct">' +
+    [['MISSED_TIME_IN', 'Missed Time In'], ['MISSED_TIME_OUT', 'Missed Time Out'], ['WRONG_TIME', 'Wrong time recorded'], ['GPS_UNAVAILABLE', 'GPS did not work'], ['OTHER', 'Other']]
+      .map(([v, l]) => '<option value="' + v + '"' + (v === type ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
+    '<label class="f" for="cd">Date</label><input class="input" type="date" id="cd" value="' + esc(today) + '" max="' + esc(today) + '">' +
+    '<div class="grid2"><div><label class="f" for="cin">Time In</label><input class="input" type="time" id="cin"></div><div><label class="f" for="cout">Time Out</label><input class="input" type="time" id="cout"></div></div>' +
+    '<label class="f" for="cr">Reason (at least 10 characters)</label><textarea class="input" id="cr" maxlength="500"></textarea>' +
+    '<div id="cmsg" class="banner bad hidden" role="alert" style="margin-top:10px"></div>' +
+    '<button class="btn primary block" id="csend" style="margin-top:12px">Send request</button></form>');
+  s.querySelector('#cf').onsubmit = async e => {
+    e.preventDefault(); const b = s.querySelector('#csend'), m = s.querySelector('#cmsg'); b.disabled = true; m.classList.add('hidden');
+    const d = s.querySelector('#cd').value, ti = s.querySelector('#cin').value, to = s.querySelector('#cout').value;
+    try {
+      const r = await rpc('tg_wf_request_attendance_correction', { p_request_type: s.querySelector('#ct').value, p_attendance_date: d,
+        p_time_in_local: ti ? d + 'T' + ti + ':00' : null, p_time_out_local: to ? d + 'T' + to + ':00' : null, p_reason: s.querySelector('#cr').value.trim() });
+      if (!r || !r.ok) throw new Error((r && r.message) || 'Not sent.');
+      s.remove(); toast('Request sent · ' + r.request_ref, 5000); await loadStatus(); if (tab === 'attendance') renderTab(); else go('attendance');
+    } catch (err) { m.textContent = err.message; m.classList.remove('hidden'); b.disabled = false; }
+  };
+}
+
+async function viewTickets() {
+  $('#view').innerHTML = '<div id="tkMsg"></div><div class="card"><h2>My active tickets</h2><div id="tkMine">' + skeleton(2) + '</div></div><div class="card"><h2>Available tickets</h2><div id="tkOpen">' + skeleton(3) + '</div></div>';
+  let rows;
+  try {
+    rows = await request('/rest/v1/tech_ticket_public_queue?select=ticket_no,client_name,address,category,concern,ticket_type,priority,status,schedule_date,assigned_employee_id,assigned_tech,google_maps_link&order=created_date.desc.nullslast&limit=200');
+  } catch (e) { if ($('#tkMsg')) $('#tkMsg').innerHTML = '<div class="banner bad" role="alert">' + esc(e.message) + '</div>'; $('#tkMine').innerHTML = ''; $('#tkOpen').innerHTML = ''; return; }
+  if (tab !== 'tickets') return;
+  const me = status.employee.employee_id, name = String(status.employee.full_name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const open = t => !CLOSED.includes(String(t.status || '').trim().toLowerCase());
+  const mine = rows.filter(t => open(t) && (t.assigned_employee_id === me || String(t.assigned_tech || '').split(',').some(n => n.toLowerCase().replace(/[^a-z0-9]/g, '') === name && name)));
+  const avail = rows.filter(t => open(t) && !t.assigned_employee_id && !String(t.assigned_tech || '').trim());
+  const card = (t, claim) => '<li class="tk"><div class="row"><div class="grow"><b>' + esc(t.ticket_no) + ' · ' + esc(t.client_name || '') + '</b>' +
+    '<div class="meta">' + esc([t.ticket_type || t.category, t.concern].filter(Boolean).join(' — ')) + '</div><div class="meta">' + esc(t.address || '') + '</div></div>' +
+    pill(String(t.priority || '').toLowerCase() === 'high' ? 'bad' : 'grey', t.status || 'New') + '</div>' +
+    '<div class="row" style="margin-top:8px;gap:8px">' + (claim ? '<button class="btn primary" data-claim="' + esc(t.ticket_no) + '">Get ticket</button>' : '<a class="btn" href="app.html">Update in Tickets</a>') +
+    (t.google_maps_link && /^https:\/\//.test(t.google_maps_link) ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.google_maps_link) + '">Map</a>' : '') + '</div></li>';
+  $('#tkMine').innerHTML = mine.length ? '<ul class="list">' + mine.map(t => card(t, false)).join('') + '</ul>' : '<p class="muted small">No active ticket.</p>';
+  $('#tkOpen').innerHTML = avail.length ? '<ul class="list">' + avail.map(t => card(t, status.employee.role === 'EMPLOYEE')).join('') + '</ul>' : '<p class="muted small">No available tickets right now.</p>';
+  app.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => {
+    const s = sheet('<h2>Get ticket ' + esc(b.dataset.claim) + '?</h2><p>You will be assigned as the lead technician.</p><button class="btn primary block" id="cl">Get ticket</button>');
+    s.querySelector('#cl').onclick = async () => {
+      const c = s.querySelector('#cl'); c.disabled = true; c.textContent = 'Confirming…';
+      try { const r = await rpc('claim_my_ticket', { p_ticket_no: b.dataset.claim }); if (!r || !r.ok) throw new Error('Not assigned.'); s.remove(); toast('Ticket ' + r.ticket_no + ' assigned to you · ' + r.status, 5000); viewTickets(); }
+      catch (e) { c.disabled = false; c.textContent = 'Get ticket'; s.querySelector('.p').insertAdjacentHTML('afterbegin', '<div class="banner bad" role="alert">' + esc(e.message) + '</div>'); }
+    };
+  });
+}
+
+async function viewEarnings() {
+  $('#view').innerHTML = '<div class="card"><h2>Latest payslip</h2><div id="psTop">' + skeleton(2) + '</div></div><div class="card"><h2>Ticket pay — pending</h2><div id="tp">' + skeleton(2) + '</div></div><div class="card"><h2>Payslip history</h2><div id="psList">' + skeleton(3) + '</div></div>';
+  const me = encodeURIComponent(status.employee.employee_id);
+  request('/rest/v1/app_payslips?select=payslip_id,payroll_label,period_start,period_end,salary_date,days_present,basic_salary,overtime_pay,ticket_earnings_pay,gross_pay,total_deduction,net_pay,payment_status&employee_id=eq.' + me + '&workflow_status=eq.FINALIZED&order=period_end.desc&limit=12')
+    .then(rows => {
+      if (!$('#psTop')) return; const p = rows[0];
+      $('#psTop').innerHTML = p ? '<div class="small muted">' + esc(p.payroll_label || (fmtDate(p.period_start) + ' – ' + fmtDate(p.period_end))) + '</div><div class="clock money">' + esc(peso(p.net_pay)) + '</div>' +
+        '<div class="grid2" style="margin-top:8px"><div class="stat"><small>Gross</small><b class="money">' + esc(peso(p.gross_pay)) + '</b></div><div class="stat"><small>Deductions</small><b class="money">' + esc(peso(p.total_deduction)) + '</b></div>' +
+        '<div class="stat"><small>Ticket earnings</small><b class="money">' + esc(peso(p.ticket_earnings_pay)) + '</b></div><div class="stat"><small>Status</small><b>' + esc(p.payment_status || 'Finalized') + '</b></div></div>' +
+        '<a class="btn block" href="app-payslips.html" style="margin-top:10px">Open full payslip</a>' : '<p class="muted small">No finalized payslip yet.</p>';
+      $('#psList').innerHTML = rows.length ? '<ul class="list">' + rows.map(r => '<li><div class="row"><div class="grow"><b>' + esc(r.payroll_label || r.payslip_id) + '</b><div class="small muted">Paid ' + esc(fmtDate(r.salary_date)) + '</div></div><b class="money">' + esc(peso(r.net_pay)) + '</b></div></li>').join('') + '</ul>' : '<p class="muted small">Nothing yet.</p>';
+    }).catch(e => { if ($('#psTop')) { $('#psTop').innerHTML = '<p class="small muted">Could not load payslips. ' + esc(e.message) + '</p>'; $('#psList').innerHTML = ''; } });
+  rpc('tg_employee_my_ticket_pay').then(list => {
+    if (!$('#tp')) return; list = Array.isArray(list) ? list : [];
+    const sum = list.reduce((a, x) => a + Number(x.eligible_on_call_amount || 0), 0);
+    $('#tp').innerHTML = list.length ? '<div class="small muted">Last 60 days · estimate, not final pay</div><div style="font-size:22px;font-weight:700" class="money">' + esc(peso(sum)) + '</div><ul class="list">' +
+      list.map(x => '<li><div class="row"><div class="grow"><b>' + esc(x.ticket_no) + '</b><div class="small muted">' + esc(fmtDate(x.work_date)) + ' · ' + esc(String(x.work_type_at_claim || '').replace(/_/g, ' ')) + '</div></div><div style="text-align:right"><b class="money">' + esc(peso(x.eligible_on_call_amount)) + '</b><div>' +
+        pill(/VERIFIED$/.test(String(x.status)) && !/PENDING/.test(String(x.status)) ? 'ok' : 'warn', String(x.status || '').replace(/_/g, ' ').toLowerCase()) + '</div></div></div></li>').join('') + '</ul>'
+      : '<p class="muted small">No ticket pay in the last 60 days.</p>';
+  }).catch(e => { if ($('#tp')) $('#tp').innerHTML = '<p class="small muted">Could not load ticket pay. ' + esc(e.message) + '</p>'; });
+}
+
+function viewAccount() {
+  const e = status.employee, theme = localStorage.getItem('tg_theme') || 'system';
+  $('#view').innerHTML = ackBanner() + '<div class="card"><div class="row"><div class="grow"><b style="font-size:17px">' + esc(e.full_name) + '</b><div class="small muted">' + esc(e.employee_id) + ' · ' + esc(e.role) + (e.branch ? ' · ' + esc(e.branch) : '') + '</div></div></div></div>' +
+    '<div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Theme">' + ['system', 'light', 'dark'].map(t => '<button data-t="' + t + '" aria-pressed="' + (t === theme) + '">' + t[0].toUpperCase() + t.slice(1) + '</button>').join('') + '</div></div>' +
+    '<div class="card stack"><h2>Privacy</h2><button class="btn block" id="aPol">Employee Privacy and GPS Monitoring Policy</button>' +
+    '<p class="small muted">Questions about your information, or a request to see or correct it, go to your supervisor or the privacy contact in the policy.</p></div>' +
+    '<div class="card stack"><h2>App</h2><div class="small muted">Version ' + esc(APP_VERSION) + (LOCAL ? ' · LOCAL TEST SERVER' : '') + '</div>' +
+    '<button class="btn block" id="aUpd">Check for updates</button><a class="btn block" href="app.html">Open the current app</a>' +
+    '<button class="btn danger block" id="aOut">Sign out</button></div>';
+  bindAck();
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setTheme(b.dataset.t); viewAccount(); });
+  $('#aPol').onclick = () => showOnboarding(true);
+  $('#aUpd').onclick = () => { location.reload(); };
+  $('#aOut').onclick = () => {
+    const q = outbox().length;
+    const s = sheet('<h2>Sign out?</h2>' + (q ? '<div class="banner warn">A Time-Out saved on this phone has not been sent yet. Connect to the internet before signing out, or it will stay on this phone until you sign in again.</div>' : '') + '<button class="btn danger block" id="soGo">Sign out</button>');
+    s.querySelector('#soGo').onclick = () => { s.remove(); clearSession(); status = null; renderLogin(); };
+  };
+}
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064f83">
+<meta name="robots" content="noindex">
+<title>TechGeekPH Workforce Admin</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#172438;--muted:#5f6f84;--line:#dbe4ee;--brand:#064f83;--brand-ink:#fff;--soft:#e8f1f9;
+--ok:#16865e;--ok-soft:#e3f5ee;--warn:#9a6200;--warn-soft:#fff4dc;--bad:#c40632;--bad-soft:#fde8ec;--shadow:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.06);--r:14px;color-scheme:light}
+html[data-theme=dark]{--bg:#0d1520;--card:#152131;--ink:#e6edf5;--muted:#9aaabd;--line:#263547;--brand:#4fa3e0;--brand-ink:#04111d;--soft:#16304a;
+--ok:#45c08d;--ok-soft:#123528;--warn:#f0b54a;--warn-soft:#3a2c10;--bad:#ff6b85;--bad-soft:#3d1520;--shadow:none;color-scheme:dark}
+html[data-theme=dark] img[src$="logo.png"]{background:#fff;border-radius:8px;padding:2px 5px}
+html[data-theme=dark] .btn.danger{color:#2a0610}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--brand)}.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;max-width:1100px;margin:0 auto}
+.top img{height:30px}.top .t{flex:1;min-width:0}.top .t b{display:block}.top .t small{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;font-weight:600}
+.tabs button[aria-current=page]{color:var(--brand);border-bottom-color:var(--brand)}
+.tabs button .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 10px}.card h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:20px}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--brand);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.grey{background:var(--line);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn[disabled]{opacity:.5;cursor:not-allowed}.btn.block{width:100%}
+.banner{border-radius:10px;padding:11px 14px;margin:0 0 12px;font-size:14px}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}.banner.bad{background:var(--bad-soft);color:var(--bad)}.banner.ok{background:var(--ok-soft);color:var(--ok)}.banner.info{background:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;border-top:0}
+.tw{overflow-x:auto}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.input{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+textarea.input{min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.help{font-size:12.5px;color:var(--muted);margin-top:3px}
+.sk{border-radius:8px;background:linear-gradient(90deg,var(--line) 25%,var(--soft) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.2s infinite;height:14px;margin:9px 0}
+@keyframes sh{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(5,12,22,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.sheet .p{background:var(--card);width:100%;max-width:640px;border-radius:16px;padding:18px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;max-width:min(92vw,560px);font-size:14px}
+.login{max-width:420px;margin:8vh auto 0;padding:0 16px}.login img{display:block;height:60px;margin:0 auto 14px}
+.diff td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+'use strict';
+const APP_VERSION = 'admin-web-2026.12.16-1';
+const PROD_BASE = 'https://tcexzfztdgximrzuosqs.supabase.co';
+const KEY = 'sb_publishable_8H8_S7NTWvzPCLvYUe2C4g_k3Ltjfiz';
+const LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const BASE = LOCAL ? location.origin : PROD_BASE;
+const STORE = 'tg_session_v3', SBSTORE = 'sb-tcexzfztdgximrzuosqs-auth-token', PORTAL = 'techgeekph_admin_session';
+const TZ = 'Asia/Manila';
+const TABS = [['overview', 'Overview'], ['corrections', 'Attendance requests'], ['checks', 'Attendance checks'], ['branches', 'Branches & geofences'], ['policy', 'Privacy policy'], ['settings', 'Settings'], ['audit', 'Audit log']];
+let session = null, me = null, isOwner = false, staff = [], settings = null, tab = 'overview';
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const endDot = m => String(m || '').trim().replace(/([^.!?])$/, '$1.');
+const pill = (c, t) => '<span class="pill ' + c + '">' + esc(t) + '</span>';
+const fmtDT = d => d ? new Date(d).toLocaleString('en-PH', { timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+const fmtT = d => d ? new Date(d).toLocaleTimeString('en-PH', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—';
+const fmtD = d => d ? new Date(String(d).length === 10 ? d + 'T00:00:00+08:00' : d).toLocaleDateString('en-PH', { timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+const skeleton = n => '<div class="card">' + Array.from({ length: n || 3 }, (_, i) => '<div class="sk" style="width:' + (92 - i * 14) + '%"></div>').join('') + '</div>';
+const nameOf = id => { const s = staff.find(x => x.employee_id === id || x.user_id === id); return s ? s.full_name : (id || '—'); };
+function toast(m, ms) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms || 4000); }
+function sheet(html) {
+  const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = '<div class="p" role="dialog" aria-modal="true">' + html + '<button class="btn block" data-close style="margin-top:12px">Cancel</button></div>';
+  s.addEventListener('click', e => { if (e.target === s || e.target.hasAttribute('data-close')) s.remove(); }); document.body.appendChild(s); return s;
+}
+function setTheme() { const v = localStorage.getItem('tg_theme') || 'system'; document.documentElement.dataset.theme = (v === 'dark' || (v === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) ? 'dark' : 'light'; }
+setTheme();
+
+// ---------- API ----------
+class NetError extends Error {}
+function loadSession() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.access_token ? s : null; } catch (_) { return null; } }
+function saveSession(s) { session = s; try { localStorage.setItem(STORE, JSON.stringify(s)); localStorage.setItem(SBSTORE, JSON.stringify(s)); } catch (_) {} }
+function clearSession() { session = null; try { [STORE, SBSTORE, PORTAL].forEach(k => localStorage.removeItem(k)); } catch (_) {} }
+async function refreshAuth() {
+  if (!session || !session.refresh_token) return false;
+  try { const r = await fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (!r.ok) return false; const s = await r.json(); if (!s.access_token) return false; saveSession(s); return true; } catch (_) { return false; }
+}
+async function request(path, opt, auth, retry) {
+  opt = opt || {}; const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
+  if (auth !== false && session) headers.Authorization = 'Bearer ' + session.access_token;
+  let r; try { r = await fetch(BASE + path, Object.assign({ cache: 'no-store' }, opt, { headers })); } catch (_) { throw new NetError('No connection. Nothing was saved.'); }
+  if (r.status === 401 && auth !== false && retry !== false && await refreshAuth()) return request(path, opt, auth, false);
+  const text = await r.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  if (!r.ok) { const e = new Error((data && (data.message || data.error_description)) || 'Request failed (' + r.status + ')'); e.code = data && data.code; e.status = r.status;
+    if (r.status === 401) { clearSession(); render(); } throw e; }
+  return data;
+}
+const rpc = (n, a) => request('/rest/v1/rpc/' + n, { method: 'POST', body: JSON.stringify(a || {}) });
+const get = p => request('/rest/v1/' + p);
+
+// ---------- boot ----------
+async function render() {
+  session = loadSession(); if (!session) return renderLogin();
+  app.innerHTML = '<div class="login">' + skeleton(3) + '</div>';
+  try {
+    const rows = await get('staff_profiles?select=user_id,employee_id,full_name,role,active&user_id=eq.' + encodeURIComponent(session.user.id));
+    me = rows[0];
+    if (!me || !me.active || !['OWNER', 'ADMIN'].includes(String(me.role).toUpperCase())) return renderDenied();
+    isOwner = await rpc('tg_wf_is_owner');
+    const st = await get('tg_wf_settings?select=*'); settings = st[0];
+    staff = await get('staff_profiles?select=user_id,employee_id,full_name,role,active&order=full_name');
+  } catch (e) {
+    if (e.code === '42P01' || e.code === 'PGRST205' || e.code === 'PGRST202' || e.status === 404) return renderNotEnabled();
+    if (e.status === 401) return;
+    app.innerHTML = '<div class="login"><div class="banner bad">' + esc(e.message) + '</div><button class="btn block" id="rt">Try again</button></div>'; $('#rt').onclick = render; return;
+  }
+  shell();
+  const h = (location.hash || '#overview').slice(1); tab = TABS.some(t => t[0] === h) ? h : 'overview';
+  history.replaceState(null, '', '#' + tab); renderTab();
+}
+function renderLogin() {
+  app.innerHTML = '<div class="login"><img src="assets/logo.png" alt="TechGeekPH"><div class="card"><h2 style="text-align:center">Workforce admin sign in</h2><form id="lf">' +
+    '<label class="f" for="lid">Employee ID, username or email</label><input class="input" id="lid" autocomplete="username">' +
+    '<label class="f" for="lpw">Password</label><input class="input" id="lpw" type="password" autocomplete="current-password">' +
+    '<div id="lmsg" class="banner bad hidden" role="alert" style="margin-top:12px"></div><button class="btn primary block" id="lbtn" style="margin-top:14px">Sign in</button></form></div></div>';
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const b = $('#lbtn'); b.disabled = true;
+    try { let id = $('#lid').value.trim(); if (!id || !$('#lpw').value) throw new Error('Enter your account and password.');
+      if (!id.includes('@')) { const d = await request('/rest/v1/rpc/resolve_app_login', { method: 'POST', body: JSON.stringify({ p_identifier: id }) }, false); if (!d) throw new Error('Account not found.'); id = String(d); }
+      saveSession(await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: id, password: $('#lpw').value }) }, false)); render();
+    } catch (err) { $('#lmsg').textContent = err.message; $('#lmsg').classList.remove('hidden'); b.disabled = false; }
+  };
+}
+function renderDenied() {
+  app.innerHTML = '<div class="login"><div class="card"><h2>Owner or Admin access only</h2><p class="muted">This page manages attendance rules and privacy settings.</p><a class="btn primary block" href="employee-app.html">Open the employee app</a>' +
+    '<button class="btn block" id="so" style="margin-top:8px">Sign out</button></div></div>'; $('#so').onclick = () => { clearSession(); renderLogin(); };
+}
+function renderNotEnabled() {
+  app.innerHTML = '<div class="login"><div class="card"><h2>Workforce module not enabled</h2><p class="muted">The workforce database update has not been applied to this server yet.</p><a class="btn block" href="app.html">Back to the current app</a></div></div>';
+}
+function shell() {
+  app.innerHTML = '<header class="top"><div class="bar"><img src="assets/logo.png" alt="TechGeekPH"><div class="t"><b>Workforce admin</b><small>' + esc(me.full_name) + ' · ' + esc(me.role) + (isOwner ? '' : ' · read and review only') + (LOCAL ? ' · LOCAL TEST SERVER' : '') + '</small></div>' +
+    '<a class="btn sm" href="app.html">Main app</a></div><nav class="tabs" aria-label="Sections">' + TABS.map(([k, l]) => '<button data-tab="' + k + '">' + esc(l) + '</button>').join('') + '</nav></header><main id="view"></main>';
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; history.pushState(null, '', '#' + tab); renderTab(); });
+  updateBadge();
+}
+window.addEventListener('popstate', () => { if (!me) return; const h = (location.hash || '#overview').slice(1); if (TABS.some(t => t[0] === h)) { tab = h; renderTab(); } });
+async function updateBadge() {
+  try { const r = await get('tg_wf_attendance_corrections?select=id&status=eq.PENDING&limit=200'); const b = app.querySelector('[data-tab=corrections]');
+    if (b) b.innerHTML = 'Attendance requests' + (r.length ? '<span class="n">' + r.length + '</span>' : ''); } catch (_) {}
+}
+function renderTab() {
+  app.querySelectorAll('.tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#view').innerHTML = skeleton(4);
+  ({ overview: vOverview, corrections: vCorrections, checks: vChecks, branches: vBranches, policy: vPolicy, settings: vSettings, audit: vAudit })[tab]()
+    .catch(e => { $('#view').innerHTML = '<div class="banner bad" role="alert">' + esc(e.message) + '</div>'; });
+}
+const ownerNote = () => isOwner ? '' : '<div class="banner info">You can view this section. Only an Owner can change it.</div>';
+
+// ---------- Overview ----------
+async function vOverview() {
+  const today = manilaToday();
+  const [pend, checks, pol, acks, sb, geo] = await Promise.all([
+    get('tg_wf_attendance_corrections?select=id&status=eq.PENDING'),
+    get('tg_wf_attendance_checks?select=decision&attendance_date=eq.' + today),
+    get('tg_wf_policy_versions?select=id,version,status&status=eq.PUBLISHED'),
+    get('tg_wf_policy_acknowledgments?select=user_id,policy_version_id'),
+    get('tg_wf_staff_branches?select=user_id'),
+    get('tg_wf_branch_geofences?select=id&active=eq.true')]);
+  const emps = staff.filter(s => s.active && s.role === 'EMPLOYEE');
+  const pub = pol[0]; const acked = pub ? new Set(acks.filter(a => a.policy_version_id === pub.id).map(a => a.user_id)) : new Set();
+  const noBranch = emps.filter(e => !sb.some(x => x.user_id === e.user_id));
+  const s = settings, warn = [];
+  if (s.geofence_enforcement !== 'OFF' && !geo.length) warn.push('Location check is ' + s.geofence_enforcement + ' but no active geofence exists, so nobody is actually checked.');
+  if (s.geofence_enforcement !== 'OFF' && noBranch.length) warn.push(noBranch.length + ' active employee(s) have no branch; their Time-In location is not checked (recorded as "office area not set").');
+  if (s.require_policy_ack && !pub) warn.push('Policy acknowledgment is required but no policy is published, so nothing is enforced yet.');
+  $('#view').innerHTML = warn.map(w => '<div class="banner warn">' + esc(w) + '</div>').join('') +
+    '<div class="grid">' +
+    '<div class="stat"><small>Pending attendance requests</small><b>' + pend.length + '</b></div>' +
+    '<div class="stat"><small>Time-In/Out checks today</small><b>' + checks.length + '</b></div>' +
+    '<div class="stat"><small>Flagged for review today</small><b>' + checks.filter(c => c.decision === 'ACCEPTED_FLAGGED').length + '</b></div>' +
+    '<div class="stat"><small>Rejected today</small><b>' + checks.filter(c => c.decision === 'REJECTED').length + '</b></div></div>' +
+    '<div class="card" style="margin-top:14px"><h2>Current rules</h2><table><tbody>' +
+    '<tr><td>Time-In location check</td><td>' + pill(s.geofence_enforcement === 'OFF' ? 'grey' : s.geofence_enforcement === 'WARN' ? 'warn' : 'ok', s.geofence_enforcement) + '</td></tr>' +
+    '<tr><td>Privacy policy acknowledgment required</td><td>' + pill(s.require_policy_ack ? 'ok' : 'grey', s.require_policy_ack ? 'Yes' : 'No') + '</td></tr>' +
+    '<tr><td>Published policy</td><td>' + (pub ? esc(pub.version) + ' · acknowledged by ' + emps.filter(e => acked.has(e.user_id)).length + ' of ' + emps.length + ' employees' : pill('grey', 'None')) + '</td></tr>' +
+    '<tr><td>Privacy Impact Assessment</td><td>' + pill(s.pia_status === 'APPROVED' ? 'ok' : 'warn', s.pia_status.replace('_', ' ')) + '</td></tr>' +
+    '<tr><td>Field GPS monitoring</td><td>' + pill(s.gps_monitoring_enabled ? 'ok' : 'grey', s.gps_monitoring_enabled ? 'On' : 'Off') + '</td></tr>' +
+    '<tr><td>Shift</td><td>' + esc(String(s.shift_start).slice(0, 5)) + '–' + esc(String(s.shift_end).slice(0, 5)) + ', grace ' + esc(s.grace_minutes) + ' min</td></tr>' +
+    '<tr><td>Employees without a branch</td><td>' + (noBranch.length ? esc(noBranch.map(e => e.full_name).join(', ')) : 'None') + '</td></tr>' +
+    '</tbody></table></div>';
+}
+
+// ---------- Corrections ----------
+async function vCorrections() {
+  const filter = sessionStorage.getItem('wf_cor_filter') || 'PENDING';
+  const rows = await get('tg_wf_attendance_corrections?select=*&order=created_at.desc&limit=100' + (filter === 'ALL' ? '' : '&status=eq.' + filter));
+  $('#view').innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Attendance requests</h2><select class="input" id="cf" style="width:auto">' +
+    ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'ALL'].map(s => '<option' + (s === filter ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
+    '<p class="small muted">Approving changes the attendance record through the existing adjustment function, which keeps its own audit and refuses changes to finalized payroll. You cannot review your own request.</p>' +
+    (rows.length ? '<div class="tw"><table><thead><tr><th>Employee</th><th>Date / type</th><th>Requested</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>' +
+      rows.map(c => '<tr><td><b>' + esc(nameOf(c.employee_id)) + '</b><div class="small muted">' + esc(c.employee_id) + '</div></td>' +
+        '<td>' + esc(fmtD(c.attendance_date)) + '<div class="small">' + esc(c.request_type.replace(/_/g, ' ')) + (c.source === 'SYSTEM' ? ' · automatic' : '') + '</div><div class="small muted mono">' + esc(c.request_ref) + '</div></td>' +
+        '<td class="small">In: ' + esc(fmtT(c.requested_time_in)) + '<br>Out: ' + esc(fmtT(c.requested_time_out)) + '</td>' +
+        '<td class="small" style="max-width:280px">' + esc(c.reason) + (c.review_note ? '<div class="muted">Review: ' + esc(c.review_note) + '</div>' : '') + '</td>' +
+        '<td>' + pill(c.status === 'APPROVED' ? 'ok' : c.status === 'REJECTED' ? 'bad' : c.status === 'PENDING' ? 'warn' : 'grey', c.status) + '</td>' +
+        '<td>' + (c.status === 'PENDING' ? (c.user_id === me.user_id ? '<span class="small muted">Your own request</span>' : '<button class="btn sm primary" data-rev="' + esc(c.request_ref) + '">Review</button>') : '') + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<p class="muted">No ' + (filter === 'ALL' ? '' : filter.toLowerCase() + ' ') + 'requests.</p>') + '</div>';
+  $('#cf').onchange = e => { sessionStorage.setItem('wf_cor_filter', e.target.value); renderTab(); };
+  app.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => reviewForm(rows.find(r => r.request_ref === b.dataset.rev)));
+}
+function localHM(ts) { return ts ? new Date(ts).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : ''; }
+function reviewForm(c) {
+  const s = sheet('<h2>Review ' + esc(c.request_ref) + '</h2><p><b>' + esc(nameOf(c.employee_id)) + '</b> · ' + esc(fmtD(c.attendance_date)) + ' · ' + esc(c.request_type.replace(/_/g, ' ')) + '</p>' +
+    '<div class="banner info small">' + esc(c.reason) + '</div>' +
+    '<div class="fg"><div><label class="f" for="rin">Time In to record</label><input class="input" type="time" id="rin" value="' + esc(localHM(c.requested_time_in)) + '"><div class="help">Blank = keep requested / existing time</div></div>' +
+    '<div><label class="f" for="rout">Time Out to record</label><input class="input" type="time" id="rout" value="' + esc(localHM(c.requested_time_out)) + '"></div></div>' +
+    '<label class="f" for="rnote">Review note (required, shown to the employee)</label><input class="input" id="rnote" maxlength="300">' +
+    '<div id="rmsg" class="banner bad hidden" role="alert" style="margin-top:10px"></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn primary grow" id="rok">Approve</button><button class="btn danger grow" id="rno">Reject</button></div>');
+  const go = async dec => {
+    const m = s.querySelector('#rmsg'); m.classList.add('hidden'); s.querySelectorAll('#rok,#rno').forEach(x => x.disabled = true);
+    const d = c.attendance_date, ti = s.querySelector('#rin').value, to = s.querySelector('#rout').value;
+    try {
+      const r = await rpc('tg_wf_admin_review_correction', { p_request_ref: c.request_ref, p_decision: dec, p_note: s.querySelector('#rnote').value.trim(),
+        p_time_in_local: dec === 'APPROVE' && ti ? d + 'T' + ti + ':00' : null, p_time_out_local: dec === 'APPROVE' && to ? d + 'T' + to + ':00' : null });
+      s.remove(); toast(r.request_ref + ' ' + r.status.toLowerCase() + (r.attendance_id ? ' · attendance ' + r.attendance_id : ''), 6000); renderTab(); updateBadge();
+    } catch (e) { m.textContent = endDot(e.message) + ' Nothing was changed.'; m.classList.remove('hidden'); s.querySelectorAll('#rok,#rno').forEach(x => x.disabled = false); }
+  };
+  s.querySelector('#rok').onclick = () => go('APPROVE'); s.querySelector('#rno').onclick = () => go('REJECT');
+}
+
+// ---------- Checks ----------
+const GEO = { INSIDE: 'ok', OUTSIDE: 'bad', UNCERTAIN: 'warn', UNAVAILABLE: 'warn', NOT_CONFIGURED: 'grey', NOT_REQUIRED: 'grey' };
+async function vChecks() {
+  const day = sessionStorage.getItem('wf_chk_day') || manilaToday();
+  const rows = await get('tg_wf_attendance_checks?select=check_ref,employee_id,action,decision,geofence_result,distance_m,accuracy_m,punctuality,reason_codes,server_at,latitude,longitude,location_purged_at&attendance_date=eq.' + day + '&order=server_at.desc&limit=300');
+  $('#view').innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Attendance checks</h2><input class="input" type="date" id="cd" value="' + esc(day) + '" style="width:auto"></div>' +
+    '<p class="small muted">Every Time-In / Time-Out attempt, including refused ones. Flags are for review only. Coordinates are removed after ' + esc(settings.location_retention_days) + ' days.</p>' +
+    (rows.length ? '<div class="tw"><table><thead><tr><th>Time</th><th>Employee</th><th>Action</th><th>Result</th><th>Location</th><th>Flags</th></tr></thead><tbody>' +
+      rows.map(c => '<tr><td>' + esc(fmtT(c.server_at)) + '<div class="small muted mono">' + esc(c.check_ref) + '</div></td><td>' + esc(nameOf(c.employee_id)) + '</td>' +
+        '<td>' + (c.action === 'TIME_IN' ? 'Time In' : 'Time Out') + (c.punctuality && c.punctuality !== 'NOT_APPLICABLE' ? '<div class="small">' + esc(c.punctuality.replace('_', ' ').toLowerCase()) + '</div>' : '') + '</td>' +
+        '<td>' + pill(c.decision === 'REJECTED' ? 'bad' : c.decision === 'ACCEPTED_FLAGGED' ? 'warn' : 'ok', c.decision === 'ACCEPTED_FLAGGED' ? 'Flagged' : c.decision.toLowerCase()) + '</td>' +
+        '<td class="small">' + pill(GEO[c.geofence_result] || 'grey', c.geofence_result.replace('_', ' ').toLowerCase()) +
+          (c.distance_m != null ? '<div>' + Math.round(c.distance_m) + ' m from area</div>' : '') + (c.accuracy_m != null ? '<div class="muted">±' + Math.round(c.accuracy_m) + ' m</div>' : '') +
+          (c.latitude != null ? '<a class="small" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + c.latitude + ',' + c.longitude + '">map</a>' : (c.location_purged_at ? '<div class="muted">removed (retention)</div>' : '')) + '</td>' +
+        '<td class="small">' + esc((c.reason_codes || []).join(', ').replace(/_/g, ' ').toLowerCase()) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<p class="muted">No checks on this date.</p>') + '</div>';
+  $('#cd').onchange = e => { sessionStorage.setItem('wf_chk_day', e.target.value); renderTab(); };
+}
+
+// ---------- Branches & geofences ----------
+async function vBranches() {
+  const [br, geo, sb] = await Promise.all([get('tg_wf_branches?select=*&order=name'), get('tg_wf_branch_geofences?select=*&order=label'), get('tg_wf_staff_branches?select=user_id,branch_id')]);
+  const active = staff.filter(s => s.active);
+  $('#view').innerHTML = ownerNote() +
+    '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Branches</h2>' + (isOwner ? '<button class="btn sm primary" id="nb">Add branch</button>' : '') + '</div>' +
+    (br.length ? br.map(b => { const gs = geo.filter(g => g.branch_id === b.id);
+      return '<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div class="row"><b class="grow">' + esc(b.name) + ' ' + (b.active ? '' : pill('grey', 'inactive')) + '</b>' +
+        (isOwner ? '<button class="btn sm" data-eb="' + b.id + '">Rename</button><button class="btn sm" data-ng="' + b.id + '">Add area</button>' : '') + '</div>' +
+        (gs.length ? '<div class="tw"><table><thead><tr><th>Area</th><th>Centre</th><th>Radius</th><th>Min accuracy</th><th>Effective</th><th></th></tr></thead><tbody>' + gs.map(g =>
+          '<tr><td>' + esc(g.label) + '<div class="small muted">' + (g.kind === 'OFFICE' ? 'Office' : 'Approved alternative worksite') + '</div>' + (g.active ? '' : pill('grey', 'inactive')) + '</td>' +
+          '<td class="small mono"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + g.latitude + ',' + g.longitude + '">' + g.latitude.toFixed(6) + ', ' + g.longitude.toFixed(6) + '</a></td>' +
+          '<td>' + g.radius_m + ' m</td><td>' + (g.min_accuracy_m ? g.min_accuracy_m + ' m' : 'default ' + settings.default_min_accuracy_m + ' m') + '</td>' +
+          '<td class="small">' + esc(fmtD(g.effective_from)) + (g.effective_to ? ' – ' + esc(fmtD(g.effective_to)) : ' onward') + '</td>' +
+          '<td>' + (isOwner ? '<button class="btn sm" data-eg="' + g.id + '">Edit</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>'
+          : '<p class="small muted">No area set. Time-In for this branch is recorded as "office area not set".</p>') + '</div>'; }).join('')
+      : '<p class="muted">No branches yet.</p>') + '</div>' +
+    '<div class="card"><h2>Employee branch assignment</h2><div class="tw"><table><thead><tr><th>Employee</th><th>Role</th><th>Branch</th></tr></thead><tbody>' +
+    active.map(s => { const cur = (sb.find(x => x.user_id === s.user_id) || {}).branch_id || '';
+      return '<tr><td>' + esc(s.full_name) + '<div class="small muted">' + esc(s.employee_id || '') + '</div></td><td class="small">' + esc(s.role) + '</td><td>' +
+        (isOwner && s.employee_id ? '<select class="input" data-asg="' + esc(s.employee_id) + '" aria-label="Branch for ' + esc(s.full_name) + '"><option value="">— none —</option>' + br.filter(b => b.active || b.id === cur).map(b => '<option value="' + b.id + '"' + (b.id === cur ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select>'
+          : esc((br.find(b => b.id === cur) || {}).name || '—')) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  if (!isOwner) return;
+  $('#nb').onclick = () => branchForm(null);
+  app.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => branchForm(br.find(x => x.id === b.dataset.eb)));
+  app.querySelectorAll('[data-ng]').forEach(b => b.onclick = () => geofenceForm(null, b.dataset.ng, br));
+  app.querySelectorAll('[data-eg]').forEach(b => b.onclick = () => geofenceForm(geo.find(x => x.id === b.dataset.eg), null, br));
+  app.querySelectorAll('[data-asg]').forEach(sel => { const prev = sel.value; sel.onchange = async () => {
+    if (!sel.value) { toast('To remove an assignment, assign another branch. Removal is not available yet.'); sel.value = prev; return; }
+    sel.disabled = true;
+    try { await rpc('tg_wf_admin_assign_branch', { p_employee_id: sel.dataset.asg, p_branch_id: sel.value }); toast('Branch saved for ' + nameOf(sel.dataset.asg)); renderTab(); }
+    catch (e) { toast(e.message); sel.value = prev; sel.disabled = false; }
+  }; });
+}
+function branchForm(b) {
+  const s = sheet('<h2>' + (b ? 'Edit branch' : 'Add branch') + '</h2><label class="f" for="bn">Branch name</label><input class="input" id="bn" maxlength="80" value="' + esc(b ? b.name : '') + '">' +
+    '<label class="row" style="margin-top:10px"><input type="checkbox" id="ba"' + (!b || b.active ? ' checked' : '') + '> Active</label><div id="bm" class="banner bad hidden" style="margin-top:10px"></div><button class="btn primary block" id="bs" style="margin-top:12px">Save</button>');
+  s.querySelector('#bs').onclick = async () => { const btn = s.querySelector('#bs'); btn.disabled = true;
+    try { const r = await rpc('tg_wf_admin_save_branch', { p_id: b ? b.id : null, p_name: s.querySelector('#bn').value, p_active: s.querySelector('#ba').checked }); s.remove(); toast('Branch saved: ' + r.name); renderTab(); }
+    catch (e) { const m = s.querySelector('#bm'); m.textContent = e.message; m.classList.remove('hidden'); btn.disabled = false; } };
+}
+function parseCoords(txt) {
+  const t = String(txt || '').trim(); let m = t.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) || t.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) || t.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null; const lat = +m[1], lng = +m[2]; return (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) ? { lat, lng } : null;
+}
+function geofenceForm(g, branchId, br) {
+  const s = sheet('<h2>' + (g ? 'Edit area' : 'Add area') + '</h2>' +
+    '<label class="f" for="gb">Branch</label><select class="input" id="gb">' + br.map(b => '<option value="' + b.id + '"' + (b.id === (g ? g.branch_id : branchId) ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select>' +
+    '<div class="fg"><div><label class="f" for="gl">Label</label><input class="input" id="gl" maxlength="80" value="' + esc(g ? g.label : '') + '"></div>' +
+    '<div><label class="f" for="gk">Type</label><select class="input" id="gk"><option value="OFFICE">Office</option><option value="ALT_WORKSITE"' + (g && g.kind === 'ALT_WORKSITE' ? ' selected' : '') + '>Approved alternative worksite</option></select></div></div>' +
+    '<label class="f" for="gp">Verified centre (paste a Google Maps link or "lat, lng")</label><input class="input mono" id="gp" value="' + (g ? g.latitude + ', ' + g.longitude : '') + '">' +
+    '<div class="row help"><span id="gpv" class="grow"></span><button class="btn sm" id="ghere" type="button">Use my current location</button></div>' +
+    '<div class="fg"><div><label class="f" for="gr">Radius (m)</label><input class="input" id="gr" type="number" min="10" max="5000" value="' + (g ? g.radius_m : 100) + '"><div class="help">Suggested start: 100 m, then adjust after field testing.</div></div>' +
+    '<div><label class="f" for="ga">Minimum accuracy (m)</label><input class="input" id="ga" type="number" min="5" max="5000" value="' + (g && g.min_accuracy_m ? g.min_accuracy_m : '') + '" placeholder="default ' + settings.default_min_accuracy_m + '"></div>' +
+    '<div><label class="f" for="gf">Effective from</label><input class="input" id="gf" type="date" value="' + esc(g ? g.effective_from : manilaToday()) + '"></div>' +
+    '<div><label class="f" for="gt">Effective to (optional)</label><input class="input" id="gt" type="date" value="' + esc(g && g.effective_to || '') + '"></div></div>' +
+    '<label class="row" style="margin-top:10px"><input type="checkbox" id="gac"' + (!g || g.active ? ' checked' : '') + '> Active</label>' +
+    '<div id="gm" class="banner bad hidden" style="margin-top:10px"></div><button class="btn primary block" id="gs" style="margin-top:12px">Save area</button>');
+  const pv = () => { const c = parseCoords(s.querySelector('#gp').value); s.querySelector('#gpv').innerHTML = c ? 'Centre ' + c.lat.toFixed(6) + ', ' + c.lng.toFixed(6) + ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + c.lat + ',' + c.lng + '">check on map</a>' : 'Not a valid location yet'; };
+  s.querySelector('#gp').oninput = pv; pv();
+  s.querySelector('#ghere').onclick = () => { if (!navigator.geolocation) return toast('Location not available on this device.');
+    navigator.geolocation.getCurrentPosition(p => { s.querySelector('#gp').value = p.coords.latitude.toFixed(7) + ', ' + p.coords.longitude.toFixed(7); pv(); toast('Location read with ±' + Math.round(p.coords.accuracy) + ' m accuracy. Verify on the map before saving.', 6000); },
+      e => toast('Could not read location: ' + e.message), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); };
+  s.querySelector('#gs').onclick = async () => {
+    const m = s.querySelector('#gm'), btn = s.querySelector('#gs'); m.classList.add('hidden'); const c = parseCoords(s.querySelector('#gp').value);
+    if (!c) { m.textContent = 'Enter a valid centre location.'; m.classList.remove('hidden'); return; }
+    btn.disabled = true;
+    try { const r = await rpc('tg_wf_admin_save_geofence', { p_id: g ? g.id : null, p_branch_id: s.querySelector('#gb').value, p_label: s.querySelector('#gl').value, p_kind: s.querySelector('#gk').value,
+        p_latitude: c.lat, p_longitude: c.lng, p_radius_m: +s.querySelector('#gr').value || null, p_min_accuracy_m: +s.querySelector('#ga').value || null,
+        p_effective_from: s.querySelector('#gf').value || null, p_effective_to: s.querySelector('#gt').value || null, p_active: s.querySelector('#gac').checked });
+      s.remove(); toast('Area saved: ' + r.label + ' (' + r.radius_m + ' m)'); renderTab(); }
+    catch (e) { m.textContent = endDot(e.message) + ' Nothing was saved.'; m.classList.remove('hidden'); btn.disabled = false; }
+  };
+}
+
+// ---------- Policy ----------
+const PLACEHOLDER = /\[TO BE COMPLETED[^\]]*\]/g;
+async function vPolicy() {
+  const [vers, acks] = await Promise.all([get('tg_wf_policy_versions?select=*&policy_code=eq.GPS_PRIVACY&order=created_at.desc'), get('tg_wf_policy_acknowledgments?select=policy_version_id,user_id')]);
+  const emps = staff.filter(s => s.active && s.role === 'EMPLOYEE');
+  const draft = vers.find(v => v.status === 'DRAFT'), pub = vers.find(v => v.status === 'PUBLISHED');
+  $('#view').innerHTML = ownerNote() + '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Employee Privacy and GPS Monitoring Policy</h2>' +
+    (isOwner && !draft && pub ? '<button class="btn sm primary" id="nd">New draft from v' + esc(pub.version) + '</button>' : '') + '</div>' +
+    '<div class="tw"><table><thead><tr><th>Version</th><th>Status</th><th>Effective</th><th>Acknowledged</th><th>Fingerprint</th><th></th></tr></thead><tbody>' +
+    vers.map(v => { const n = acks.filter(a => a.policy_version_id === v.id).length; const ph = ((v.body_en.match(PLACEHOLDER) || []).length + (v.body_fil.match(PLACEHOLDER) || []).length);
+      return '<tr><td><b>' + esc(v.version) + '</b><div class="small muted">' + esc(v.title) + '</div></td><td>' + pill(v.status === 'PUBLISHED' ? 'ok' : v.status === 'DRAFT' ? 'warn' : 'grey', v.status) + (v.status === 'DRAFT' && ph ? '<div class="small" style="color:var(--warn)">' + ph + ' placeholder(s) to fill</div>' : '') + '</td>' +
+        '<td class="small">' + esc(fmtDT(v.effective_at)) + (v.published_at ? '<div class="muted">published ' + esc(fmtDT(v.published_at)) + '</div>' : '') + '</td>' +
+        '<td>' + (v.status === 'DRAFT' ? '—' : n + (v.status === 'PUBLISHED' ? ' of ' + emps.length + ' employees' : '')) + '</td><td class="mono small">' + esc(String(v.content_hash).slice(0, 12)) + '</td>' +
+        '<td><button class="btn sm" data-view="' + v.id + '">' + (v.status === 'DRAFT' && isOwner ? 'Edit' : 'View') + '</button></td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="small muted">Published text cannot be changed. Each published version needs its own acknowledgment. Management, legal review and a fluent Filipino reviewer should approve the text, and the PIA must be completed before field GPS monitoring.</p></div>' +
+    (pub && settings.require_policy_ack ? '<div class="card"><h2>Not yet acknowledged (v' + esc(pub.version) + ')</h2><p>' + (emps.filter(e => !acks.some(a => a.policy_version_id === pub.id && a.user_id === e.user_id)).map(e => esc(e.full_name)).join(', ') || 'Everyone has acknowledged.') + '</p></div>' : '');
+  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => policyEditor(vers.find(v => v.id === b.dataset.view)));
+  const nd = $('#nd'); if (nd) nd.onclick = async () => { nd.disabled = true;
+    try { await rpc('tg_wf_admin_save_policy_draft', { p_id: null, p_version: bumpVersion(pub.version), p_title: pub.title, p_body_en: pub.body_en, p_body_fil: pub.body_fil, p_effective_at: null, p_requires_reack: true, p_policy_code: 'GPS_PRIVACY' }); toast('Draft created'); renderTab(); }
+    catch (e) { toast(e.message); nd.disabled = false; } };
+}
+function bumpVersion(v) { const m = String(v).match(/^(\d+)\.(\d+)/); return m ? m[1] + '.' + (+m[2] + 1) : v + '-2'; }
+function policyEditor(v) {
+  const edit = isOwner && v.status === 'DRAFT';
+  const s = sheet('<h2>' + (edit ? 'Edit draft' : 'Version ' + esc(v.version)) + '</h2>' +
+    '<div class="fg"><div><label class="f" for="pv">Version</label><input class="input" id="pv" value="' + esc(v.version) + '"' + (edit ? '' : ' readonly') + '></div>' +
+    '<div><label class="f" for="pe">Effective date</label><input class="input" id="pe" type="date" value="' + esc(v.effective_at ? new Date(v.effective_at).toLocaleDateString('en-CA', { timeZone: TZ }) : '') + '"' + (edit ? '' : ' readonly') + '></div></div>' +
+    '<label class="f" for="pt">Title</label><input class="input" id="pt" value="' + esc(v.title) + '"' + (edit ? '' : ' readonly') + '>' +
+    '<label class="f" for="pen">English</label><textarea class="input" id="pen"' + (edit ? '' : ' readonly') + '>' + esc(v.body_en) + '</textarea>' +
+    '<label class="f" for="pfil">Filipino</label><textarea class="input" id="pfil"' + (edit ? '' : ' readonly') + '>' + esc(v.body_fil) + '</textarea>' +
+    (edit ? '<label class="row" style="margin-top:10px"><input type="checkbox" id="pr"' + (v.requires_reack ? ' checked' : '') + '> Employees must acknowledge this version again (material change)</label>' : '') +
+    '<div class="small muted mono" style="margin-top:8px">Fingerprint (SHA-256): ' + esc(v.content_hash) + '</div>' +
+    '<div id="ph" class="banner warn hidden" style="margin-top:10px"></div><div id="pm" class="banner bad hidden" style="margin-top:10px"></div>' +
+    (edit ? '<div class="row" style="margin-top:12px"><button class="btn grow" id="psave">Save draft</button><button class="btn primary grow" id="ppub">Publish…</button></div>' : ''));
+  if (!edit) return;
+  const phCount = () => { const n = (s.querySelector('#pen').value.match(PLACEHOLDER) || []).length + (s.querySelector('#pfil').value.match(PLACEHOLDER) || []).length;
+    const el = s.querySelector('#ph'); el.textContent = n + ' "[TO BE COMPLETED …]" placeholder(s) left. Publishing is blocked until all are filled.'; el.classList.toggle('hidden', !n); return n; };
+  s.querySelectorAll('textarea').forEach(t => t.oninput = phCount); phCount();
+  const save = async () => { const m = s.querySelector('#pm'); m.classList.add('hidden');
+    const ed = s.querySelector('#pe').value;
+    return rpc('tg_wf_admin_save_policy_draft', { p_id: v.id, p_version: s.querySelector('#pv').value, p_title: s.querySelector('#pt').value, p_body_en: s.querySelector('#pen').value,
+      p_body_fil: s.querySelector('#pfil').value, p_effective_at: ed ? ed + 'T00:00:00+08:00' : null, p_requires_reack: s.querySelector('#pr').checked, p_policy_code: v.policy_code }); };
+  const fail = e => { const m = s.querySelector('#pm'); m.textContent = e.message; m.classList.remove('hidden'); };
+  s.querySelector('#psave').onclick = async () => { try { const r = await save(); toast('Draft saved · fingerprint ' + r.content_hash.slice(0, 12)); s.remove(); renderTab(); } catch (e) { fail(e); } };
+  s.querySelector('#ppub').onclick = async () => {
+    if (phCount()) return; let r; try { r = await save(); } catch (e) { return fail(e); }
+    s.remove();
+    const c = sheet('<h2>Publish version ' + esc(r.version) + '?</h2><p>Published text cannot be edited. ' + (r.requires_reack ? 'Every employee will be asked to acknowledge it' + (settings.require_policy_ack ? ', and Time-In is blocked until they do.' : '.') : 'Employees who acknowledged the previous version will not be asked again.') + '</p>' +
+      '<p class="small mono">Fingerprint ' + esc(r.content_hash) + '</p><label class="f" for="cv">Type the version number to confirm</label><input class="input" id="cv" autocomplete="off">' +
+      '<div id="cm" class="banner bad hidden" style="margin-top:10px"></div><button class="btn primary block" id="cgo" style="margin-top:12px" disabled>Publish</button>');
+    c.querySelector('#cv').oninput = e => c.querySelector('#cgo').disabled = e.target.value.trim() !== r.version;
+    c.querySelector('#cgo').onclick = async () => { const b = c.querySelector('#cgo'); b.disabled = true;
+      try { const p = await rpc('tg_wf_admin_publish_policy', { p_id: v.id }); c.remove(); toast('Published version ' + p.version, 6000); renderTab(); }
+      catch (e) { const m = c.querySelector('#cm'); m.textContent = endDot(e.message) + ' Nothing was published.'; m.classList.remove('hidden'); b.disabled = false; } };
+  };
+}
+
+// ---------- Settings ----------
+const FIELDS = [
+  ['Attendance', [['shift_start', 'Shift start', 'time'], ['shift_end', 'Shift end', 'time'], ['grace_minutes', 'Grace period (minutes)', 'number', 'Time-In up to start + grace is on time.'],
+    ['unscheduled_time_in', 'Time-In on rest day / no schedule', ['ALLOW_FLAG', 'BLOCK'], 'ALLOW_FLAG records it and flags it for review.'],
+    ['offline_time_out_review_minutes', 'Offline Time-Out review after (minutes)', 'number', 'A Time-Out sent this much later than it was tapped goes to manager review.']]],
+  ['Time-In location check', [['geofence_enforcement', 'Mode', ['OFF', 'WARN', 'ENFORCE'], 'OFF: not checked. WARN: recorded and flagged, never blocked. ENFORCE: Time-In outside the area or without a usable location is refused.'],
+    ['default_min_accuracy_m', 'Required accuracy (m)', 'number', 'Readings less accurate than this are "uncertain".'], ['max_fix_age_seconds', 'Maximum location age (seconds)', 'number']]],
+  ['Privacy governance', [['require_policy_ack', 'Require policy acknowledgment before Time-In', 'bool'], ['privacy_contact', 'Privacy contact (shown to staff)', 'text'],
+    ['location_retention_days', 'Keep Time-In coordinates for (days)', 'number', 'After this, coordinates are deleted; the decision is kept.'],
+    ['pia_status', 'Privacy Impact Assessment', ['NOT_STARTED', 'IN_PROGRESS', 'APPROVED', 'REJECTED'], 'Any status other than APPROVED switches field GPS monitoring off.'],
+    ['lawful_basis', 'Documented lawful basis', 'text']]]];
+async function vSettings() {
+  settings = (await get('tg_wf_settings?select=*'))[0]; const s = settings;
+  const input = ([k, label, type, help]) => {
+    const v = s[k]; const dis = isOwner ? '' : ' disabled';
+    let h = '<div><label class="f" for="s_' + k + '">' + esc(label) + '</label>';
+    if (Array.isArray(type)) h += '<select class="input" id="s_' + k + '" data-k="' + k + '"' + dis + '>' + type.map(o => '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+    else if (type === 'bool') h += '<select class="input" id="s_' + k + '" data-k="' + k + '" data-bool' + dis + '><option value="false"' + (!v ? ' selected' : '') + '>No</option><option value="true"' + (v ? ' selected' : '') + '>Yes</option></select>';
+    else h += '<input class="input" id="s_' + k + '" data-k="' + k + '" type="' + type + '" value="' + esc(type === 'time' ? String(v || '').slice(0, 5) : v == null ? '' : v) + '"' + dis + '>';
+    return h + (help ? '<div class="help">' + esc(help) + '</div>' : '') + '</div>';
+  };
+  $('#view').innerHTML = ownerNote() + FIELDS.map(([t, fs]) => '<div class="card"><h2>' + esc(t) + '</h2><div class="fg">' + fs.map(input).join('') + '</div></div>').join('') +
+    '<div class="card"><h2>Field GPS monitoring</h2><p>' + pill(s.gps_monitoring_enabled ? 'ok' : 'grey', s.gps_monitoring_enabled ? 'On' : 'Off') + '</p><p class="small muted">Continuous field monitoring is not part of this app version and cannot be switched on here. It needs an approved PIA, a documented lawful basis and the native Android app with a visible notification.</p></div>' +
+    '<div class="small muted" style="margin-bottom:10px">Last changed ' + esc(fmtDT(s.updated_at)) + (s.updated_by ? ' by ' + esc(nameOf(s.updated_by)) : '') + (s.pia_approved_at ? ' · PIA approved ' + esc(fmtDT(s.pia_approved_at)) + ' by ' + esc(nameOf(s.pia_approved_by)) : '') + '</div>' +
+    (isOwner ? '<button class="btn primary" id="ssave">Review changes…</button>' : '');
+  if (!isOwner) return;
+  $('#ssave').onclick = async () => {
+    const patch = {};
+    app.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k; let v = el.value;
+      if (el.hasAttribute('data-bool')) v = v === 'true'; else if (el.type === 'number') v = v === '' ? null : Number(v); else if (el.type === 'time') v = v ? v + ':00' : null; else if (el.type === 'text') v = v.trim() || null;
+      const old = el.type === 'time' ? String(s[k] || '').slice(0, 8) : s[k]; if (String(v) !== String(old == null ? null : old)) patch[k] = v; });
+    const keys = Object.keys(patch); if (!keys.length) return toast('No changes.');
+    const extra = [];
+    if (patch.geofence_enforcement === 'ENFORCE') extra.push('ENFORCE refuses Time-In outside the area or without location. Run WARN in the field first and make sure every branch has a verified area.');
+    if (patch.require_policy_ack === true) extra.push('Employees who have not acknowledged the published policy will not be able to Time In.');
+    if ('pia_status' in patch && patch.pia_status !== 'APPROVED') extra.push('Field GPS monitoring will be switched off.');
+    const c = sheet('<h2>Save these changes?</h2><div class="tw"><table class="diff"><thead><tr><th>Setting</th><th>Now</th><th>New</th></tr></thead><tbody>' +
+      keys.map(k => '<tr><td>' + esc(k) + '</td><td>' + esc(s[k] == null ? '—' : s[k]) + '</td><td><b>' + esc(patch[k] == null ? '—' : patch[k]) + '</b></td></tr>').join('') + '</tbody></table></div>' +
+      extra.map(x => '<div class="banner warn" style="margin-top:10px">' + esc(x) + '</div>').join('') + '<p class="small muted">Every change is written to the audit log.</p>' +
+      '<div id="sm" class="banner bad hidden"></div><button class="btn primary block" id="sgo">Save</button>');
+    c.querySelector('#sgo').onclick = async () => { const b = c.querySelector('#sgo'); b.disabled = true;
+      try { settings = await rpc('tg_wf_admin_update_settings', { p_patch: patch }); c.remove(); toast('Settings saved'); renderTab(); }
+      catch (e) { const m = c.querySelector('#sm'); m.textContent = endDot(e.message) + ' Nothing was changed.'; m.classList.remove('hidden'); b.disabled = false; } };
+  };
+}
+
+// ---------- Audit ----------
+async function vAudit() {
+  const rows = await get('tg_wf_audit_events?select=*&order=created_at.desc&limit=150');
+  $('#view').innerHTML = '<div class="card"><h2>Audit log</h2><p class="small muted">Append-only. Latest 150 events.</p>' + (rows.length ? '<div class="tw"><table><thead><tr><th>When</th><th>Event</th><th>By</th><th>Subject</th><th>Details</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="small">' + esc(fmtDT(r.created_at)) + '</td><td><b class="small">' + esc(r.event_type.replace(/_/g, ' ').toLowerCase()) + '</b><div class="small muted mono">' + esc(r.entity_id || '') + '</div></td><td class="small">' + esc(r.actor_user_id ? nameOf(r.actor_user_id) : 'system') + '</td>' +
+      '<td class="small">' + esc(r.subject_employee_id ? nameOf(r.subject_employee_id) : '') + '</td><td class="small"><details><summary>show</summary><pre class="mono" style="white-space:pre-wrap;max-width:420px">' + esc(JSON.stringify(r.details, null, 1)) + '</pre></details></td></tr>').join('') + '</tbody></table></div>'
+    : '<p class="muted">No events yet.</p>') + '</div>';
+}
+
+render();
+})();
+</script>
+</body>
+</html>
