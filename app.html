@@ -21,16 +21,23 @@
 <style id="tg-app-icons">
 /* Home "apps" look, same as the Client Portal: colourful icons, label below. */
 #menu,#allModules{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px 8px}
-#menu .tile,#allModules .tile{min-height:0;align-items:center;gap:7px;padding:6px 2px 8px;border:0;border-radius:14px;background:none;text-align:center;-webkit-tap-highlight-color:transparent}
+#menu .tile,#allModules .tile{min-height:0;align-items:center;gap:11px;padding:6px 2px 8px;border:0;border-radius:14px;background:none;text-align:center;-webkit-tap-highlight-color:transparent}
 #menu .tile:hover,#allModules .tile:hover{background:#f3f7fa}
 .tile .ico{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(16,28,43,.14),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s ease}
-.tile:active .ico{transform:scale(.93)}
 .tile .ico svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tile .ico svg .f{fill:currentColor;stroke:none}
 .tile .ico .emo{font-size:1.5rem;line-height:1}
 #menu .tile b,#allModules .tile b{margin-top:0;font-size:12px;font-weight:650;line-height:1.2;color:#2e3f52;max-width:88px}
 #menu .tile small,#allModules .tile small{display:none}
-.c-amber{background:linear-gradient(145deg,#fbbf24,#e08900)}.c-blue{background:linear-gradient(145deg,#1b8fd6,#0b5f93)}.c-emerald{background:linear-gradient(145deg,#2dd4a5,#059669)}.c-green{background:linear-gradient(145deg,#34d27b,#119a52)}.c-indigo{background:linear-gradient(145deg,#6d7cff,#4048c9)}.c-navy{background:linear-gradient(145deg,#2f5f96,#13355e)}.c-orange{background:linear-gradient(145deg,#fb923c,#ea580c)}.c-rose{background:linear-gradient(145deg,#fb7185,#e11d48)}.c-sky{background:linear-gradient(145deg,#38bdf8,#0284c7)}.c-slate{background:linear-gradient(145deg,#8494a8,#4b5b70)}.c-teal{background:linear-gradient(145deg,#22c3b4,#0d8f86)}.c-violet{background:linear-gradient(145deg,#a78bfa,#7046e0)}
+.c-amber{--a:#fcd34d;--b:#f59e0b;--d:#b45309}.c-blue{--a:#4fb3f0;--b:#1683c9;--d:#0a4f80}.c-emerald{--a:#5eead4;--b:#10b981;--d:#047857}.c-green{--a:#6ee7a0;--b:#22c55e;--d:#15803d}.c-indigo{--a:#a5b4fc;--b:#6366f1;--d:#3730a3}.c-navy{--a:#6b93c7;--b:#2f5f96;--d:#13355e}.c-orange{--a:#fdba74;--b:#f97316;--d:#c2410c}.c-rose{--a:#fda4af;--b:#f43f5e;--d:#be123c}.c-sky{--a:#7dd3fc;--b:#0ea5e9;--d:#0369a1}.c-slate{--a:#b4c0cf;--b:#7b8aa0;--d:#46546a}.c-teal{--a:#5eead4;--b:#14b8a6;--d:#0f766e}.c-violet{--a:#c4b5fd;--b:#8b5cf6;--d:#5b21b6}
+/* 3D look: glossy top, darker base edge, coloured glow, shaded glyph */
+.tile .ico{background:radial-gradient(120% 90% at 30% 15%,var(--a) 0%,var(--b) 55%,var(--d) 100%);box-shadow:0 4px 0 0 var(--d),0 12px 18px -6px var(--b),inset 0 2px 1px rgba(255,255,255,.55),inset 0 -5px 8px rgba(0,0,0,.18);transform:translateY(-2px)}
+.tile .ico::before{content:"";position:absolute;left:9%;right:9%;top:5%;height:44%;border-radius:12px 12px 40% 40%/12px 12px 18px 18px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06));pointer-events:none}
+.tile .ico svg,.tile .ico .emo{position:relative;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.28))}
+.tile .ico svg{stroke-width:2.1}
+.tile:hover .ico{transform:translateY(-4px)}
+.tile:active .ico{transform:translateY(1px);box-shadow:0 1px 0 0 var(--d),0 5px 10px -6px var(--b),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:reduce){.tile .ico,.tile:hover .ico{transition:none;transform:none}}
 @media(min-width:720px){#menu,#allModules{grid-template-columns:repeat(6,minmax(0,1fr))}.tile .ico{width:58px;height:58px;border-radius:17px}}
 @media(max-width:360px){.tile .ico{width:48px;height:48px;border-radius:14px}.tile .ico svg{width:24px;height:24px}}
 .welcome{background:linear-gradient(120deg,#083f69 0%,#0b5f93 70%,#0f74b0 100%);box-shadow:0 10px 26px rgba(8,63,105,.18);border-radius:18px}
