@@ -403,13 +403,16 @@ async function viewAttendance() {
     (s.duty_state === 'ON_DUTY' ? '<button class="btn danger block big" id="btnOut"' + (queued ? ' disabled' : '') + '>Time Out</button>' : '') +
     (s.duty_state === 'OFF_DUTY' ? '<div class="banner ok">Shift completed for today.</div>' : '') +
     (canIn && s.location_check.enforcement !== 'OFF' ? '<div class="small muted" style="margin-top:8px">Your location is read once when you tap Time In.</div>' : '') + '</div>' +
+    '<div class="card"><h2>Today</h2><div id="todayBox">' + skeleton(2) + '</div></div>' +
+    '<div class="card"><h2>My schedule</h2><div id="schedBox">' + skeleton(1) + '</div></div>' +
     '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Attendance requests</h2><button class="btn" id="newCor">New request</button></div><div id="corList">' + skeleton(2) + '</div></div>' +
+    '<div class="card"><h2>Attendance history</h2><div id="histList">' + skeleton(3) + '</div></div>' +
     '<div class="card"><h2>Recent checks</h2><div id="chkList">' + skeleton(2) + '</div></div>';
   startClock(); bindAck();
   if ($('#btnIn')) $('#btnIn').onclick = doTimeIn;
   if ($('#btnOut')) $('#btnOut').onclick = confirmTimeOut;
   $('#newCor').onclick = () => correctionForm();
-  loadCorrections(); loadChecks();
+  loadCorrections(); loadChecks(); loadHistory(); loadSchedule();
 }
 function attMsg(html) { const m = $('#attMsg'); if (m) { m.innerHTML = html; m.scrollIntoView({ block: 'nearest' }); } }
 
@@ -506,6 +509,56 @@ async function loadCorrections() {
       catch (e) { toast(e.message); b.disabled = false; }
     });
   } catch (e) { el.innerHTML = '<p class="small muted">Could not load requests. ' + esc(e.message) + '</p>'; }
+}
+// ---------- Today, schedule and history (merged from the old Time In / Time Out page) ----------
+// Credited work: after every 4 credited hours, up to 1 hour of break is deducted automatically.
+function workCalc(r) {
+  if (!r || !r.time_in) return { net: 0, brk: 0 };
+  if (r.time_out && Number.isFinite(Number(r.net_work_minutes))) return { net: Number(r.net_work_minutes) || 0, brk: Number(r.auto_break_minutes) || 0 };
+  const a = new Date(r.time_in).getTime(), b = r.time_out ? new Date(r.time_out).getTime() : nowServer().getTime();
+  const gross = Math.max(0, Math.floor((b - a) / 60000)), full = Math.floor(gross / 300), rem = gross % 300, net = full * 240 + Math.min(rem, 240);
+  return { net, brk: gross - net };
+}
+const mins = m => Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+function punctLabel(r) {
+  if (!r || !r.time_in) return '';
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(r.time_in));
+  const g = k => (p.find(x => x.type === k) || {}).value; if ((g('year') + '-' + g('month') + '-' + g('day')) < '2026-12-14') return '';
+  const sh = String(status && status.shift && status.shift.start || '08:00').split(':'), start = Number(sh[0]) * 60 + Number(sh[1] || 0);
+  const grace = Number(status && status.shift && status.shift.grace_minutes); const m = Number(g('hour')) * 60 + Number(g('minute'));
+  return m < start ? 'Early' : m === start ? 'On Time' : m <= start + (Number.isFinite(grace) ? grace : 15) ? 'On Time (Grace Period)' : 'Late';
+}
+const attStatus = r => (r.status || (r.time_out ? 'Timed Out' : 'Timed In')) + (punctLabel(r) ? ' · ' + punctLabel(r) : '');
+async function loadHistory() {
+  const el = $('#histList'); if (!el) return;
+  try {
+    const emp = encodeURIComponent(status.employee.employee_id || '');
+    const rows = await request('/rest/v1/app_attendance?select=attendance_date,time_in,time_out,status,net_work_minutes,auto_break_minutes&employee_id=eq.' + emp + '&order=attendance_date.desc,time_in.desc&limit=30');
+    if (!$('#histList')) return;
+    const today = rows.find(r => r.attendance_date === status.manila_date), t = $('#todayBox');
+    if (t) { const w = workCalc(today);
+      t.innerHTML = '<div class="grid2"><div class="stat"><small class="muted">Status</small><b style="display:block">' + esc(today ? attStatus(today) : 'No log yet') + '</b></div>' +
+        '<div class="stat"><small class="muted">Work time</small><b style="display:block">' + esc(mins(w.net)) + '</b><small class="muted">Auto break: ' + esc(mins(w.brk)) + '</small></div></div>' +
+        '<p class="small muted" style="margin:10px 0 0">After every 4 credited work hours, up to 1 hour of break is deducted automatically. No Break In / Break Out needed.</p>'; }
+    el.innerHTML = rows.length ? '<ul class="list">' + rows.map(r => { const w = workCalc(r);
+      return '<li><div class="row"><b class="grow">' + esc(fmtDate(r.attendance_date)) + '</b>' + pill(/Late/.test(attStatus(r)) ? 'warn' : 'ok', attStatus(r)) + '</div>' +
+        '<div class="grid2 small" style="margin-top:6px"><div>Time In: <b>' + esc(fmtTime(r.time_in)) + '</b></div><div>Time Out: <b>' + esc(fmtTime(r.time_out)) + '</b></div>' +
+        '<div>Credited work: <b>' + esc(mins(w.net)) + '</b></div><div>Auto break: <b>' + esc(mins(w.brk)) + '</b></div></div></li>'; }).join('') + '</ul>'
+      : '<p class="muted small">No attendance yet.</p>';
+  } catch (e) { el.innerHTML = '<p class="small muted">Could not load history. ' + esc(e.message) + '</p>'; const t = $('#todayBox'); if (t && /class="sk"/.test(t.innerHTML)) t.innerHTML = '<p class="small muted">Could not load today.</p>'; }
+}
+async function loadSchedule() {
+  const el = $('#schedBox'); if (!el) return;
+  try {
+    const rows = await request('/rest/v1/staff_weekly_schedule?select=work_load,mon,tue,wed,thu,fri,sat,sun&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1');
+    if (!$('#schedBox')) return;
+    const r = rows && rows[0], days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    if (!r || !days.some(d => r[d])) { el.innerHTML = '<p class="muted small">No schedule assigned yet.</p>'; return; }
+    const todayKey = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(nowServer()).toLowerCase().slice(0, 3);
+    el.innerHTML = (r.work_load ? '<p class="small muted" style="margin:0 0 8px">' + esc(r.work_load) + '</p>' : '') +
+      '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center">' + days.map(d =>
+        '<div class="stat" style="min-width:0;padding:8px 1px' + (d === todayKey ? ';outline:2px solid var(--brand)' : '') + '"><small class="muted" style="display:block;text-transform:capitalize;font-size:11px">' + d + '</small><b style="display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(r[d] || '') + '">' + esc(r[d] === 'Reliever' ? 'Relief' : (r[d] || '—')) + '</b></div>').join('') + '</div>';
+  } catch (e) { el.innerHTML = '<p class="small muted">Could not load schedule. ' + esc(e.message) + '</p>'; }
 }
 async function loadChecks() {
   const el = $('#chkList'); if (!el) return;
