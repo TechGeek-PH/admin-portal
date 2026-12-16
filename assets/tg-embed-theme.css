@@ -1,0 +1,36 @@
+/* TechGeekPH app: one look for every module opened inside app.html.
+   app.html adds class "tg-embed" and data-tg-module to the module page, then links this file.
+   Only colours, corners and headers change here; no module logic depends on it. */
+html.tg-embed{color-scheme:light}
+html.tg-embed body{background:#f3f6fa!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+html.tg-embed .hero{background:linear-gradient(120deg,#083f69 0%,#0b5f93 70%,#0f74b0 100%)!important;border:0!important;border-radius:18px!important;box-shadow:0 10px 26px rgba(8,63,105,.16)!important;color:#fff!important}
+html.tg-embed .hero h1,html.tg-embed .hero h2{color:#fff!important}
+html.tg-embed .hero p{color:#dceafb!important}
+/* the app already shows the title bar and the bottom menu */
+html.tg-embed[data-tg-module=employee-app] header.top{display:none!important}
+
+/* New Time In / Out page: light theme, no second header or bottom menu */
+html.tg-embed[data-tg-module=employee-app] nav.nav{display:none!important}
+html.tg-embed[data-tg-module=employee-app] main,html.tg-embed[data-tg-module=employee-app] #view{padding-bottom:24px!important}
+
+/* Collections was dark: same light colours as the rest of the app */
+html.tg-embed[data-tg-module=collections]{--bg:#f3f6fa;--panel:#ffffff;--soft:#f5f8fb;--line:#dbe4ee;--text:#172438;--muted:#6b7a8e;--blue:#0b5f93;--blue2:#083f69;--ok:#16865e;--okbg:#eafaf2;--warn:#9a6200;--warnbg:#fff6e5;--danger:#c81e4b;--dangerbg:#fff0f3}
+html.tg-embed[data-tg-module=collections] body,html.tg-embed[data-tg-module=collections] input,html.tg-embed[data-tg-module=collections] select,html.tg-embed[data-tg-module=collections] textarea{color:#172438!important}
+html.tg-embed[data-tg-module=collections] input,html.tg-embed[data-tg-module=collections] select,html.tg-embed[data-tg-module=collections] textarea{background:#fff!important;border-color:#cfdbe7!important}
+html.tg-embed[data-tg-module=collections] .notice.info{background:#edf7ff!important;color:#0b4f7a!important;border-color:#bfdcf0!important}
+html.tg-embed[data-tg-module=collections] .notice.ok{color:#126247!important;border-color:#a7dcc5!important}
+html.tg-embed[data-tg-module=collections] .notice.err{color:#a3153d!important;border-color:#efbcc8!important}
+html.tg-embed[data-tg-module=collections] .btn.ghost,html.tg-embed[data-tg-module=collections] .linkbtn,html.tg-embed[data-tg-module=collections] .close{background:#edf6fd!important;color:#0b5f93!important;border:1px solid #cfe2f2!important}
+html.tg-embed[data-tg-module=collections] .stat b,html.tg-embed[data-tg-module=collections] .open{color:#0b5f93!important}
+html.tg-embed[data-tg-module=collections] .stat small,html.tg-embed[data-tg-module=collections] .receipt-row span,html.tg-embed[data-tg-module=collections] .address{color:#6b7a8e!important}
+html.tg-embed[data-tg-module=collections] .stat.warn b,html.tg-embed[data-tg-module=collections] .mini .fee{color:#9a6200!important}
+html.tg-embed[data-tg-module=collections] .mini .total,html.tg-embed[data-tg-module=collections] .receipt-row.total strong{color:#16865e!important}
+html.tg-embed[data-tg-module=collections] .tab,html.tg-embed[data-tg-module=collections] .staff-chip{background:#fff!important;color:#4c5d71!important}
+html.tg-embed[data-tg-module=collections] .card,html.tg-embed[data-tg-module=collections] .modal,html.tg-embed[data-tg-module=collections] .modal-actions{background:#fff!important;border-color:#dbe4ee!important;box-shadow:0 2px 8px rgba(16,28,43,.06)}
+html.tg-embed[data-tg-module=collections] .card{box-shadow:inset 4px 0 #0b5f93,0 2px 8px rgba(16,28,43,.05)!important}
+html.tg-embed[data-tg-module=collections] .money-grid,html.tg-embed[data-tg-module=collections] .detail{background:#f5f8fb!important}
+html.tg-embed[data-tg-module=collections] .badge{background:#eef3f8!important;color:#4c5d71!important}
+html.tg-embed[data-tg-module=collections] .badge.done,html.tg-embed[data-tg-module=collections] .badge.remitted{background:#eafaf2!important;color:#126247!important;border-color:#a7dcc5!important}
+html.tg-embed[data-tg-module=collections] .badge.cant{background:#fff6e5!important;color:#8a5a00!important;border-color:#f0d39b!important}
+html.tg-embed[data-tg-module=collections] .safety,html.tg-embed[data-tg-module=collections] .pullout-form{background:#fff8ea!important;color:#6f4a00!important;border-color:#f0d39b!important}
+html.tg-embed[data-tg-module=collections] .pullout-form h3{color:#8a5a00!important}
