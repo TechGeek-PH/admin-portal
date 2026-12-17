@@ -1,0 +1,13 @@
+# NAP coordinate route planner
+
+Read-only feature inside NAP Checker v2. Enter decimal latitude, longitude or pick a client point on the map. The planner uses existing loaded nap_boxes and port assignment logic. It excludes unmapped, inactive, planned, maintenance and estimated full NAPs, evaluates up to 12 nearest eligible mapped boxes by straight-line distance, then shows up to 3. Results with mapped walking routes rank first by estimated route length; if routes are unavailable, the results are explicitly labelled straight-line estimates. No port reservations, billing, client or NAP updates.
+
+## Routing deployment (not provisioned by this PR)
+Use a private Valhalla pedestrian routing server with current local OSM coverage. Expose its route API under an authenticated same-origin reverse proxy; avoid logging the query string, enforce access for authorized staff and rate limits, and return only route data. Set window.TechGeekNapRouteEndpoint to that same-origin route path in the page configuration before the planner runs. The planner calls GET with a Valhalla json query, pedestrian costing and kilometers; it expects trip.summary.length, trip.summary.time and trip.legs[].shape (polyline6). No public demo endpoint is used automatically. Do not embed API secrets in browser assets. Until configured, the tool remains straight-line-only. Google Maps is an optional explicit outbound link, which shares the two coordinates.
+
+## Verification before release
+- Load an authenticated Owner/Admin session and validate an entered point plus map-click selection. Verify the existing Edit NAP pin flow still works separately.
+- Compare the returned NAP IDs and free ports against live port detail; check pending-release/conflicted ports are counted as occupied and full/unmapped/inactive boxes excluded. Existing data loader uses bounded queries; validate completeness/pagination against actual record counts before relying on capacity.
+- Verify route lengths, polylines and walking duration against the private engine. Check coordinates across a river and a location with a missing footpath. Test no routing config, no path, network timeout, malformed route and zero, one or two eligible boxes.
+- 250 m is a standard cable limit, not proof of installation feasibility; endpoint gap estimates and walkable paths are not surveyed fiber routes. Confirm pole access, cable slack and optical budget manually.
+- Refresh, clear, and change coordinates while a route request is in flight. Test responsive layout and existing optical reading/port features. No production deployment or real route integration test has been performed by this branch.
