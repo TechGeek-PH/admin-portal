@@ -1,9 +1,8 @@
 {
-  "build": "2026.12.17-2",
+  "build": "2026.12.17-3",
   "title": "Update available",
   "notes": [
-    "Attendance Review for owners: approve or reject attendance requests",
-    "My Time Record now opens the new Time In / Out page",
-    "Automatic update notice (this message)"
+    "My Time Record now opens the Time In / Out page",
+    "Privacy policy screen added: when management publishes it, you will be asked to read and acknowledge it once, and it stays under Account"
   ]
 }

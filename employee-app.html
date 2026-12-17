@@ -264,6 +264,7 @@ async function render() {
   history.replaceState({ tab }, '', '#' + tab);
   if (status.policy_ack_required) return showOnboarding(false);
   renderTab();
+  if (initial === 'policy') showOnboarding(true);
 }
 function renderUnavailable() {
   $('#view').innerHTML = '<div class="card"><h2>New employee app not yet enabled</h2><p class="muted">This version needs a server update that management has not switched on yet. Please keep using the current app.</p>' +
@@ -315,7 +316,7 @@ async function showOnboarding(fromAccount) {
   const foot = document.createElement('div'); foot.className = 'foot';
   if (readOnly || fromAccount && !p.acknowledgment_required) {
     foot.innerHTML = '<div class="in"><button class="btn block" id="oclose">Close</button></div>'; ov.appendChild(foot);
-    foot.querySelector('#oclose').onclick = () => ov.remove(); return;
+    foot.querySelector('#oclose').onclick = () => { ov.remove(); policyDone(); }; return;
   }
   foot.innerHTML = '<div class="in"><div id="ohint" class="small muted" style="margin-bottom:6px">Scroll to the end of the notice to continue.</div>' +
     '<label class="check"><input type="checkbox" id="ock" disabled><span>' + esc(ACK_TEXT) + '<span class="small muted" style="display:block;font-weight:400">' + esc(ACK_TEXT_FIL) + '</span></span></label>' +
@@ -337,10 +338,11 @@ async function showOnboarding(fromAccount) {
       const r = await rpc('tg_wf_acknowledge_policy', { p_version_id: c.id, p_content_hash: c.content_hash, p_language: lang, p_app_version: APP_VERSION });
       if (!r || !r.ok) throw new Error((r && r.message) || 'Not saved.');
       ov.remove(); await loadStatus(); header(); go(tab, true);
-      toast('Acknowledgment recorded · ' + r.audit_ref, 6000);
+      toast('Acknowledgment recorded · ' + r.audit_ref, 6000); setTimeout(policyDone, 2500);
     } catch (e) { const m = foot.querySelector('#omsg'); m.textContent = e.message + ' Nothing was recorded.'; m.classList.remove('hidden'); ack.disabled = !ck.checked; ack.textContent = 'Acknowledge and Continue'; }
   };
 }
+function policyDone() { try { if (window.parent !== window && new URLSearchParams(location.search).get('embed') === '1') window.parent.postMessage({ type: 'tg-policy-done' }, location.origin); } catch (_) {} }
 function sheet(html) {
   const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = '<div class="p" role="dialog" aria-modal="true">' + html + '<button class="btn block" data-close style="margin-top:14px">Close</button></div>';
   s.onclick = e => { if (e.target === s || e.target.hasAttribute('data-close')) s.remove(); };
