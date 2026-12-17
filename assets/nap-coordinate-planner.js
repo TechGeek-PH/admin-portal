@@ -25,7 +25,7 @@ function mount(opts){
   const res=await fetch(url,{signal,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(!res.ok)throw Error('Routing unavailable');const data=await res.json(),trip=data.trip,meters=Number(trip?.summary?.length)*1000,seconds=Number(trip?.summary?.time);
   if(!Number.isFinite(meters)||meters<0||!Number.isFinite(seconds)||seconds<0||!Array.isArray(trip?.legs)||!trip.legs.length)throw Error('Invalid route response');
   const path=trip.legs.flatMap(leg=>decode(leg.shape));const firstGap=distance(point,path[0]),lastGap=distance(row.at,path[path.length-1]);if(firstGap>50||lastGap>50||meters+firstGap+lastGap+2<row.direct)throw Error('Route endpoints too far from pins');
-  return {meters:meters+firstGap+lastGap,seconds,path,firstGap,lastGap}
+  return {meters:meters+firstGap+lastGap,seconds:seconds+(firstGap+lastGap)/1.25,path,firstGap,lastGap,source:'Private routing service'}
  }
  function render(point,rows,summary){
   overlays.clearLayers();result.replaceChildren();const bounds=[point];
@@ -35,7 +35,7 @@ function mount(opts){
    const title=node('strong',(i+1)+'. '+(row.n.display_name||row.n.nap_id||'NAP'));card.append(title);
    const km=row.route?Math.ceil(row.route.meters):null;
    const details=node('p',row.capacity.free+' / '+row.capacity.total+' estimated free ports · '+Math.round(row.direct)+' m straight-line');card.append(details);
-   card.append(node('p',row.route?km+' m estimated mapped route incl. endpoint gaps · '+Math.ceil(row.route.seconds/60)+' min walking':'Walking route not verified — straight-line estimate only'));
+   card.append(node('p',row.route?km+' m estimated mapped route incl. endpoint gaps · '+Math.ceil(row.route.seconds/60)+' min walking · '+(row.route.source||'Mapped route')+(row.route.sourceDate?' ('+row.route.sourceDate+')':''):'Walking route not verified — straight-line estimate only'));
    card.append(node('p',row.route?(km<=limit?'Within 250 m on map; verify actual cable run':'Above 250 m on map; survey required'):(row.direct>limit?'Straight-line already above 250 m':'Cable distance unknown; field survey required')));
    const buttons=node('div');buttons.className='nap-plan-actions';
    const view=node('button','View ports');view.type='button';view.addEventListener('click',()=>{const current=getState();if(!current.reliable||!current.naps.some(n=>String(n.id)===String(row.n.id))){status.textContent='NAP data changed; run the check again.';return}selectNap(row.n.id,true)});buttons.append(view);
@@ -52,16 +52,18 @@ function mount(opts){
   const ranked=shortlist(state.naps,point,cap);if(!ranked.length){render(point,[],'No mapped ACTIVE NAP with estimated free ports found. Check missing coordinates or capacity.');return}
   const current=generation,base=endpoint(),candidates=ranked.slice(0,maxCandidates);controller=new AbortController();const requestController=controller,signal=requestController.signal;run.disabled=true;
   try{
-   if(!base){render(point,choose(candidates),'Nearest '+Math.min(3,candidates.length)+' by straight-line distance. Private routing service not configured. Dashed lines are not actual cable routes.');return}
-   status.textContent='Checking up to '+candidates.length+' nearby eligible NAPs via private walking routing…';
+   status.textContent='Checking up to '+candidates.length+' nearby eligible NAPs via mapped walking routes…';
    const timer=setTimeout(()=>requestController.abort(),18000);
-   try{for(let i=0;i<candidates.length&&!signal.aborted;i+=3){await Promise.all(candidates.slice(i,i+3).map(async row=>{try{row.route=await getRoute(base,point,row,signal)}catch{row.route=null}}))}}finally{clearTimeout(timer)}
+   try{
+    if(base){for(let i=0;i<candidates.length&&!signal.aborted;i+=3){await Promise.all(candidates.slice(i,i+3).map(async row=>{try{row.route=await getRoute(base,point,row,signal)}catch{row.route=null}}))}}
+    else if(root.TechGeekNapLocalRouting){try{const graph=await root.TechGeekNapLocalRouting.load(signal);if(!signal.aborted){const routes=root.TechGeekNapLocalRouting.plan(graph,point,candidates.map(row=>row.at));candidates.forEach((row,i)=>row.route=routes[i])}}catch{/* Explicit fallback below */}}
+   }finally{clearTimeout(timer)}
    if(current!==generation)return;
    const latest=getState();if(!latest.reliable){status.textContent='NAP data refreshing; run the check again.';return}
    const live=new Map(shortlist(latest.naps,point,cap).map(row=>[String(row.n.id),row]));
    const usable=candidates.flatMap(row=>{const now=live.get(String(row.n.id));return now&&distance(row.at,now.at)<1?[{...now,route:row.route}]:[]});
    const verified=usable.filter(row=>row.route).length;
-   render(point,choose(usable),'Compared '+usable.length+' of '+ranked.length+' eligible NAPs (up to '+maxCandidates+' nearest by straight line); '+verified+' mapped routes. '+(verified<usable.length?'Unverified options are fallback estimates. ':'')+'Port counts are from loaded assignments, not reservations. Confirm poles, access, optical budget and actual cable length on site.');
+   render(point,choose(usable),'Compared '+usable.length+' of '+ranked.length+' eligible NAPs (up to '+maxCandidates+' nearest by straight line); '+verified+' mapped routes. '+(verified===0?'No usable road graph or route found; dotted lines show straight-line estimates only. ':verified<usable.length?'Unverified options are fallback estimates. ':'')+'Port counts are from loaded assignments, not reservations. Confirm poles, access, optical budget and actual cable length on site.');
   }finally{if(current===generation){run.disabled=false;controller=null}}
  });
 }
