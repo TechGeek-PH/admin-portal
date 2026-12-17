@@ -34,3 +34,5 @@ html.tg-embed[data-tg-module=collections] .badge.done,html.tg-embed[data-tg-modu
 html.tg-embed[data-tg-module=collections] .badge.cant{background:#fff6e5!important;color:#8a5a00!important;border-color:#f0d39b!important}
 html.tg-embed[data-tg-module=collections] .safety,html.tg-embed[data-tg-module=collections] .pullout-form{background:#fff8ea!important;color:#6f4a00!important;border-color:#f0d39b!important}
 html.tg-embed[data-tg-module=collections] .pullout-form h3{color:#8a5a00!important}
+/* Workforce admin inside the app shell: the shell already shows the user and Back, keep only the tabs */
+html.tg-embed[data-tg-module=workforce-admin] header.top .bar{display:none!important}
