@@ -1,0 +1,34 @@
+name: Publish verified NAP road graph
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-nap-road-graph.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact verified preview artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 50002980947 --name nap-road-graph-preview --dir /tmp/nap-graph
+          echo '4d90540618ebd90fc16b1a047680a1b7310eb76fd0767245c82dbdc085dd42d5  /tmp/nap-graph/nap-road-graph.json' | sha256sum -c -
+          node tests/nap-coordinate-planner.test.cjs /tmp/nap-graph/nap-road-graph.json
+          cp /tmp/nap-graph/nap-road-graph.json assets/nap-road-graph.json
+      - name: Commit public OSM graph only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/nap-road-graph.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish verified public OSM NAP routing graph'
+          git pull --rebase origin main
+          git push origin HEAD:main
