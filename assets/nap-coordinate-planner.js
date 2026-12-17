@@ -42,7 +42,7 @@ function mount(opts){
    const directions=node('a','Open walking directions');const u=new URL('https://www.google.com/maps/dir/');u.search=new URLSearchParams({api:'1',origin:point.join(','),destination:row.at.join(','),travelmode:'walking'}).toString();directions.href=u.href;directions.target='_blank';directions.rel='noopener noreferrer';directions.title='Opens Google Maps and shares these coordinates with Google';buttons.append(directions);card.append(buttons);result.append(card);
    const path=row.route?row.route.path:[point,row.at];L.polyline(path,{color,weight:4,opacity:.85,dashArray:row.route?'8 7':'2 9'}).addTo(overlays).bindTooltip('Option '+(i+1)+(row.route?' · mapped route':' · straight line only'));
    if(row.route){L.polyline([point,path[0]],{color,weight:2,dashArray:'2 8'}).addTo(overlays);L.polyline([path[path.length-1],row.at],{color,weight:2,dashArray:'2 8'}).addTo(overlays)}
-   L.circleMarker(row.at,{radius:10,color,fillColor:'#fff',fillOpacity:.9,weight:3}).addTo(overlays).bindTooltip('Option '+(i+1),{permanent:true,direction:'right'});bounds.push(...path,row.at);
+   L.circleMarker(row.at,{radius:10,color,fillColor:'#fff',fillOpacity:.9,weight:3}).addTo(overlays).bindTooltip('Option '+(i+1),{permanent:true,direction:'right'});path.forEach(p=>bounds.push(p));bounds.push(row.at);
   });
   status.textContent=summary;if(rows.length)map.fitBounds(L.latLngBounds(bounds).pad(.15),{maxZoom:19});
  }
@@ -50,11 +50,11 @@ function mount(opts){
   stopPick();reset();const point=parse(field.value);if(!point){status.textContent='Invalid coordinates. Use latitude, longitude (decimal degrees).';return}
   const state=getState();if(!state.reliable){status.textContent='Live NAP data unavailable or refreshing. Try again after refresh.';return}
   const ranked=shortlist(state.naps,point,cap);if(!ranked.length){render(point,[],'No mapped ACTIVE NAP with estimated free ports found. Check missing coordinates or capacity.');return}
-  const current=generation,base=endpoint(),candidates=ranked.slice(0,maxCandidates);controller=new AbortController();const signal=controller.signal;run.disabled=true;
+  const current=generation,base=endpoint(),candidates=ranked.slice(0,maxCandidates);controller=new AbortController();const requestController=controller,signal=requestController.signal;run.disabled=true;
   try{
    if(!base){render(point,choose(candidates),'Nearest '+Math.min(3,candidates.length)+' by straight-line distance. Private routing service not configured. Dashed lines are not actual cable routes.');return}
    status.textContent='Checking up to '+candidates.length+' nearby eligible NAPs via private walking routing…';
-   const timer=setTimeout(()=>controller?.abort(),18000);
+   const timer=setTimeout(()=>requestController.abort(),18000);
    try{for(let i=0;i<candidates.length&&!signal.aborted;i+=3){await Promise.all(candidates.slice(i,i+3).map(async row=>{try{row.route=await getRoute(base,point,row,signal)}catch{row.route=null}}))}}finally{clearTimeout(timer)}
    if(current!==generation)return;
    const latest=getState();if(!latest.reliable){status.textContent='NAP data refreshing; run the check again.';return}
