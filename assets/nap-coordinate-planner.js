@@ -9,7 +9,7 @@ function shortlist(naps,point,cap){return naps.filter(n=>String(n.status||'').tr
 function decode(shape){if(typeof shape!=='string'||shape.length>1000000)throw Error('Invalid route shape');let i=0,lat=0,lng=0,out=[];function next(){let v=0,shift=0,b;do{if(i>=shape.length||shift>30)throw Error('Invalid route shape');b=shape.charCodeAt(i++)-63;if(b<0||b>63)throw Error('Invalid route shape');v|=(b&31)<<shift;shift+=5}while(b>=32);return v&1?~(v>>1):v>>1}while(i<shape.length){lat+=next();lng+=next();const p=[lat/1e6,lng/1e6];if(!valid(...p))throw Error('Invalid route coordinate');out.push(p)}if(out.length<2)throw Error('Empty route');return out}
 function choose(rows){return rows.slice().sort((a,b)=>{if(!!a.route!==!!b.route)return a.route?-1:1;return (a.route?.meters??a.direct)-(b.route?.meters??b.direct)||b.capacity.free-a.capacity.free}).slice(0,3)}
 function mount(opts){
- const {map,getState,cap,selectNap,isEditing}=opts, $=id=>document.getElementById(id), field=$('napPlanCoordinates'), result=$('napPlanResults'), status=$('napPlanStatus'), run=$('napPlanRun'), pick=$('napPlanPick'), clear=$('napPlanClear');
+ const {map,getState,cap,selectNap,isEditing}=opts, $=id=>document.getElementById(id), field=$('napPlanCoordinates'), result=$('napPlanResults'), status=$('napPlanStatus'), run=$('napPlanRun'), pick=$('napPlanPick'), clear=$('napPlanClear'), gps=$('napPlanGps');
  const overlays=L.layerGroup().addTo(map);let picking=false,generation=0,controller=null;
  function reset(message){generation++;controller?.abort();controller=null;overlays.clearLayers();result.replaceChildren();status.textContent=message||'Enter coordinates or choose a point on the map.';run.disabled=false}
  function stopPick(){picking=false;pick.textContent='Pick client location on map';pick.setAttribute('aria-pressed','false')}
@@ -19,6 +19,11 @@ function mount(opts){
  pick.addEventListener('click',()=>{if(picking){stopPick();status.textContent='Map selection cancelled.';return}if(isEditing()){status.textContent='Cancel NAP pin editing first.';return}picking=true;pick.textContent='Cancel client location pick';pick.setAttribute('aria-pressed','true');status.textContent='Click the proposed client location on the map.'});
  map.on('click',e=>{if(!picking||isEditing())return;stopPick();setPoint([e.latlng.lat,e.latlng.lng])});
  clear.addEventListener('click',()=>{stopPick();field.value='';reset()});
+ if(gps)gps.addEventListener('click',()=>{
+  if(!navigator.geolocation){status.textContent='GPS not available in this app.';return}
+  stopPick();reset('Getting current location…');const current=generation;
+  navigator.geolocation.getCurrentPosition(p=>{if(current!==generation)return;setPoint([p.coords.latitude,p.coords.longitude]);status.textContent='GPS captured (estimated accuracy '+Math.round(p.coords.accuracy)+' m). Check the pin then Find NAP Options.'},()=>{if(current===generation)status.textContent='GPS unavailable or permission denied. Enter coordinates manually or pick on map.'},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+ });
  function endpoint(){const raw=root.TechGeekNapRouteEndpoint;if(!raw)return null;try{const url=new URL(raw,location.origin);if(url.origin!==location.origin||url.username||url.password||url.search||url.hash)return null;return url}catch{return null}}
  async function getRoute(base,point,row,signal){
   const url=new URL(base.href);url.searchParams.set('json',JSON.stringify({locations:[{lat:point[0],lon:point[1]},{lat:row.at[0],lon:row.at[1]}],costing:'pedestrian',units:'kilometers'}));
