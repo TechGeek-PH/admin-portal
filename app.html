@@ -150,5 +150,46 @@ if(/^(app|index)\.html$/.test(to)){activate('home');return}
 })();
 </script>
 <script src="assets/app-router-summary.js?v=20261101-1"></script>
+<style>
+#tgUpd{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,24,40,.45);padding:16px}
+#tgUpd .box{width:min(440px,100%);background:#fff;border-radius:20px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit;color:#172438;margin-bottom:env(safe-area-inset-bottom,0px)}
+#tgUpd h3{margin:0 0 4px;font-size:18px}#tgUpd p{margin:0 0 10px;color:#5b6b7d;font-size:13px}
+#tgUpd ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.45}
+#tgUpd .row{display:flex;gap:8px}#tgUpd button{flex:1;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}
+#tgUpd .go{background:#0b5f93;color:#fff}#tgUpd .later{background:#eef3f8;color:#2e3f52}
+#tgUpdToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;background:#16865e;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+</style>
+<script>
+/* In-app update notice. Release rule: change APP_BUILD here and "build" in app-version.json in the same commit. */
+(function(){
+  const APP_BUILD='2026.12.17-2';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let open=false,last=0;
+  function apply(b){try{sessionStorage.setItem('tg_upd_tried',b)}catch(_){}const u=new URL(location.href);u.searchParams.set('upd',b);location.replace(u.toString())}
+  function popup(v){
+    open=true;const d=document.createElement('div');d.id='tgUpd';
+    const notes=(Array.isArray(v.notes)?v.notes:[]).slice(0,6).map(n=>'<li>'+esc(n)+'</li>').join('');
+    d.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-labelledby="tgUpdT"><h3 id="tgUpdT">'+esc(v.title||'Update available')+'</h3><p>A new version of the TechGeekPH app is ready. Updating takes a few seconds and returns you to Home.</p>'+(notes?'<ul>'+notes+'</ul>':'')+'<div class="row"><button class="later" type="button">Later</button><button class="go" type="button">Update now</button></div></div>';
+    d.querySelector('.go').onclick=()=>apply(v.build);
+    d.querySelector('.later').onclick=()=>{try{sessionStorage.setItem('tg_upd_later',v.build+'|'+Date.now())}catch(_){}d.remove();open=false};
+    document.body.appendChild(d);
+  }
+  async function check(){
+    const now=Date.now();if(open||now-last<60000)return;last=now;
+    try{
+      const r=await fetch('app-version.json?t='+now,{cache:'no-store'});if(!r.ok)return;
+      const v=await r.json();if(!v||!v.build||v.build===APP_BUILD)return;
+      let tried='',later='';try{tried=sessionStorage.getItem('tg_upd_tried')||'';later=sessionStorage.getItem('tg_upd_later')||''}catch(_){}
+      if(tried===v.build)return; /* already reloaded for this build; the CDN has not caught up yet */
+      const [lb,lt]=later.split('|');if(lb===v.build&&now-Number(lt)<30*60000)return;
+      popup(v);
+    }catch(_){}
+  }
+  try{const u=new URL(location.href);if(u.searchParams.get('upd')===APP_BUILD&&sessionStorage.getItem('tg_upd_done')!==APP_BUILD){sessionStorage.setItem('tg_upd_done',APP_BUILD);const t=document.createElement('div');t.id='tgUpdToast';t.textContent='App updated ✓';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}}catch(_){}
+  setTimeout(check,4000);setInterval(check,10*60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  window.tgAppBuild=APP_BUILD;
+})();
+</script>
 </body>
 </html>

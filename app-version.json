@@ -1,0 +1,9 @@
+{
+  "build": "2026.12.17-2",
+  "title": "Update available",
+  "notes": [
+    "Attendance Review for owners: approve or reject attendance requests",
+    "My Time Record now opens the new Time In / Out page",
+    "Automatic update notice (this message)"
+  ]
+}
