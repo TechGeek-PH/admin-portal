@@ -1,0 +1,35 @@
+name: Build NAP local road graph (preview only)
+on:
+  push:
+    branches:
+      - feature/nap-coordinate-route-checker
+    paths:
+      - '.github/workflows/nap-road-graph-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install regional OSM extraction tool
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool
+      - name: Build public regional map graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 480 https://download.geofabrik.de/asia/philippines-latest.osm.pbf -o /tmp/ph.osm.pbf
+          stamp="$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/ph.osm.pbf)"
+          test -n "$stamp"
+          osmium extract -b 121.07,14.49,121.20,14.61 -s complete_ways /tmp/ph.osm.pbf -o /tmp/area.osm.pbf
+          osmium tags-filter /tmp/area.osm.pbf w/highway -o /tmp/roads.osm
+          python3 tools/build-nap-road-graph.py /tmp/roads.osm assets/nap-road-graph.json --bbox 14.49 121.07 14.61 121.20 --source-date "${stamp:0:10}"
+      - name: Verify route engine and public map graph
+        run: node tests/nap-coordinate-planner.test.cjs assets/nap-road-graph.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nap-road-graph-preview
+          path: assets/nap-road-graph.json
+          retention-days: 7
